@@ -114,6 +114,7 @@ public sealed class App : Application
                 pandocEngine,
                 pdfEngine);
             mainVm.RequestAppShutdown = () => Dispatcher.UIThread.Post(() => desktop.Shutdown());
+            mainVm.OnStartupInitialized = WriteShellCache;
             _mainVm = mainVm;
 
             var miniPopupVm = new MiniPopupViewModel(
@@ -133,7 +134,6 @@ public sealed class App : Application
 
             loc.LanguageChanged += WriteShellCache;
             engineManager.EngineChanged += _ => WriteShellCache();
-            WriteShellCache();
             InitializeTrayIcon(desktop, loc);
 
             if (!_startHidden)
@@ -149,13 +149,14 @@ public sealed class App : Application
                     Timeout.InfiniteTimeSpan);
             }
 
-            _ = InitializeServicesAsync(mainVm, engineManager);
+            _ = InitializeServicesAsync(engineManager);
 
             desktop.ShutdownRequested += (_, _) =>
             {
                 _trayIcon?.Dispose();
                 _trayIcon = null;
                 _backgroundIdleTimer?.Dispose();
+                _mainVm?.Dispose();
                 _miniPopupVm?.Dispose();
                 if (_ipcServer is not null)
                     _ipcServer.DisposeAsync().AsTask().GetAwaiter().GetResult();
@@ -168,7 +169,7 @@ public sealed class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private async Task InitializeServicesAsync(MainWindowViewModel mainVm, EngineManager engineManager)
+    private async Task InitializeServicesAsync(EngineManager engineManager)
     {
         if (_startupMessage is not null)
         {
@@ -178,8 +179,8 @@ public sealed class App : Application
             Dispatcher.UIThread.Post(() => HandleIncomingIpc(startupMsg));
         }
 
-        await mainVm.InitializeAsync().ConfigureAwait(false);
-        WriteShellCache();
+        if (!_startHidden || !File.Exists(ShellCacheBuilder.GetDefaultCachePath()))
+            await Task.Run(WriteShellCache).ConfigureAwait(false);
     }
 
     private void HandleIncomingIpc(ShellIpcMessage msg)

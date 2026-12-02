@@ -120,30 +120,6 @@ public partial class MainWindow : Window
             vm.CustomOutputDirectory = path;
     }
 
-    private async void OnBrowseSevenZipClick(object? sender, RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel vm)
-            return;
-
-        var top = GetTopLevel(this);
-        if (top is null)
-            return;
-
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            AllowMultiple = false,
-            Title = vm.Strings.SettingsSevenZipPath,
-            FileTypeFilter =
-            [
-                new FilePickerFileType("7-Zip CLI") { Patterns = ["7z.exe", "*.exe"] }
-            ]
-        });
-
-        var path = files.FirstOrDefault()?.TryGetLocalPath();
-        if (!string.IsNullOrWhiteSpace(path))
-            vm.ManualSevenZipPath = path;
-    }
-
     private async Task<string?> PickExecutableAsync(string engineId, string exeFileName)
     {
         var top = GetTopLevel(this);

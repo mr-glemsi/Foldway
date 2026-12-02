@@ -456,7 +456,7 @@ public sealed class EngineManager
     private static HttpClient CreateDefaultHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Foldway/0.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd($"Foldway/{Updates.AppUpdateService.CurrentVersion}");
         return client;
     }
 }

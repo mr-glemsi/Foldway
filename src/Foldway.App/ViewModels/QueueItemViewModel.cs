@@ -7,7 +7,24 @@ namespace Foldway.App.ViewModels;
 
 public sealed record PresetOption(string? Id, string Label);
 
-public sealed record LanguageOption(string Code, string DisplayName);
+public sealed class LanguageOption : ObservableObject
+{
+    private string _displayName;
+
+    public LanguageOption(string code, string displayName)
+    {
+        Code = code;
+        _displayName = displayName;
+    }
+
+    public string Code { get; }
+
+    public string DisplayName
+    {
+        get => _displayName;
+        set => SetProperty(ref _displayName, value);
+    }
+}
 
 public sealed class QueueItemViewModel : ObservableObject
 {

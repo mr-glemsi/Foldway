@@ -12,6 +12,7 @@ public sealed class AppUpdateService
 {
     public static readonly string CurrentVersion = ResolveAssemblyVersion();
     public static readonly TimeSpan DefaultCooldown = TimeSpan.FromHours(24);
+    private static readonly HttpClient SharedHttpClient = CreateDefaultHttpClient();
 
     private static string ResolveAssemblyVersion()
     {
@@ -37,7 +38,7 @@ public sealed class AppUpdateService
     {
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _settingsStore = settingsStore ?? throw new ArgumentNullException(nameof(settingsStore));
-        _http = httpClient ?? CreateDefaultHttpClient();
+        _http = httpClient ?? SharedHttpClient;
         _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
     }
 

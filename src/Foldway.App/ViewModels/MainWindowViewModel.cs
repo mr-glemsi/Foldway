@@ -19,7 +19,7 @@ using Foldway.Core.Updates;
 
 namespace Foldway.App.ViewModels;
 
-public sealed class MainWindowViewModel : ObservableObject
+public sealed class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsStore _settingsStore;
     private readonly AppSettings _settings;
@@ -41,6 +41,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private CancellationTokenSource? _onboardingCts;
     private CancellationTokenSource? _updateDownloadCts;
+    private CancellationTokenSource? _savedToastCts;
     private string _activeTab = "convert";
     private string? _selectedBatchTarget;
     private LanguageOption _selectedLanguageOption;
@@ -51,7 +52,6 @@ public sealed class MainWindowViewModel : ObservableObject
     private bool _isRenameConflict;
     private string _manualSevenZipPath;
     private bool _showSavedBanner;
-    private bool _isUpdatingLanguage;
     private bool _showOnboarding;
     private bool _isOnboardingInstalling;
     private double _onboardingProgress;
@@ -141,7 +141,7 @@ public sealed class MainWindowViewModel : ObservableObject
         _showOnboarding = !_settings.HasCompletedOnboarding;
         _checkForUpdatesOnStartup = _settings.CheckForUpdatesOnStartup;
 
-        RebuildLanguageOptions();
+        InitializeLanguageOptions();
         _selectedLanguageOption = LanguageOptions.FirstOrDefault(o =>
             string.Equals(o.Code, _settings.Language, StringComparison.OrdinalIgnoreCase)) ?? LanguageOptions[0];
 
@@ -379,6 +379,7 @@ public sealed class MainWindowViewModel : ObservableObject
     public bool HasUpdateAssetSize => !string.IsNullOrEmpty(UpdateAssetSizeText);
 
     public Action? RequestAppShutdown { get; set; }
+    public Action? OnStartupInitialized { get; set; }
 
     public string ShellRegistrationMessage
     {
@@ -412,11 +413,15 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         try
         {
+            await _engineManager.LoadManifestAsync(preferRemote: true).ConfigureAwait(false);
+            if (_ffmpegEngine.IsAvailable())
+                await _ffmpegEngine.EnsureGpuDetectedAsync().ConfigureAwait(false);
+
+            var classic = ShellRegistrationService.IsClassicContextMenuRegistered(out _);
+            var modern = _shellEnv.IsWindows11 && await ShellRegistrationService.IsWin11SparsePackageRegisteredAsync().ConfigureAwait(false);
+
             if (!_settings.HasAutoDetectedShellMenu)
             {
-                var classic = ShellRegistrationService.IsClassicContextMenuRegistered(out _);
-                var modern = _shellEnv.IsWindows11 && await ShellRegistrationService.IsWin11SparsePackageRegisteredAsync().ConfigureAwait(false);
-
                 if (!classic && !modern)
                 {
                     var applied = await ShellRegistrationService.ApplyRecommendedContextMenuAsync().ConfigureAwait(false);
@@ -426,13 +431,21 @@ public sealed class MainWindowViewModel : ObservableObject
 
                 _settings.HasAutoDetectedShellMenu = true;
                 _settingsStore.Save(_settings);
-
-                Dispatcher.UIThread.Post(() => SyncShellToggleStates(classic, modern));
             }
+
+            Dispatcher.UIThread.Post(() =>
+            {
+                SyncShellToggleStates(classic, modern);
+                RebuildEngineCards();
+                RebuildOnboardingItems();
+                RefreshAllStagedItems();
+            });
+
+            OnStartupInitialized?.Invoke();
         }
         catch
         {
-            // Never disrupt main window startup on shell detection failures.
+            // Never disrupt main window startup on background init failures.
         }
 
         if (_settings.CheckForUpdatesOnStartup)
@@ -447,24 +460,6 @@ public sealed class MainWindowViewModel : ObservableObject
                 // Silent background startup check.
             }
         }
-    }
-
-    public async Task InitializeAsync()
-    {
-        await _engineManager.LoadManifestAsync(preferRemote: true).ConfigureAwait(false);
-        if (_ffmpegEngine.IsAvailable())
-            await _ffmpegEngine.EnsureGpuDetectedAsync().ConfigureAwait(false);
-
-        var classicRegistered = ShellRegistrationService.IsClassicContextMenuRegistered(out _);
-        var sparseRegistered = _shellEnv.IsWindows11 && await ShellRegistrationService.IsWin11SparsePackageRegisteredAsync().ConfigureAwait(false);
-
-        Dispatcher.UIThread.Post(() =>
-        {
-            SyncShellToggleStates(classicRegistered, sparseRegistered);
-            RebuildEngineCards();
-            RebuildOnboardingItems();
-            RefreshAllStagedItems();
-        });
     }
 
     public string ActiveTab
@@ -584,7 +579,7 @@ public sealed class MainWindowViewModel : ObservableObject
         get => _selectedLanguageOption;
         set
         {
-            if (_isUpdatingLanguage || value is null)
+            if (value is null)
                 return;
 
             if (SetProperty(ref _selectedLanguageOption, value))
@@ -1532,37 +1527,32 @@ public sealed class MainWindowViewModel : ObservableObject
         });
     }
 
-    private void RebuildLanguageOptions()
+    private void InitializeLanguageOptions()
     {
-        _isUpdatingLanguage = true;
-        try
+        LanguageOptions.Clear();
+        LanguageOptions.Add(new LanguageOption("auto", _loc["settings.language_auto"]));
+
+        var available = _loc.AvailableLanguages;
+        string[] preferredOrder = ["en", "tr", "ru", "zh", "es", "fr", "pt", "de"];
+        foreach (var code in preferredOrder)
         {
-            var currentCode = _settings.Language;
-            LanguageOptions.Clear();
-            LanguageOptions.Add(new LanguageOption("auto", _loc["settings.language_auto"]));
-
-            var available = _loc.AvailableLanguages;
-            string[] preferredOrder = ["en", "tr", "ru", "zh", "es", "fr", "pt", "de"];
-            foreach (var code in preferredOrder)
-            {
-                if (available.Contains(code, StringComparer.OrdinalIgnoreCase))
-                    LanguageOptions.Add(new LanguageOption(code, GetLanguageDisplayName(code)));
-            }
-
-            foreach (var code in available)
-            {
-                if (!Array.Exists(preferredOrder, p => string.Equals(p, code, StringComparison.OrdinalIgnoreCase)))
-                    LanguageOptions.Add(new LanguageOption(code, GetLanguageDisplayName(code)));
-            }
-
-            _selectedLanguageOption = LanguageOptions.FirstOrDefault(o =>
-                string.Equals(o.Code, currentCode, StringComparison.OrdinalIgnoreCase)) ?? LanguageOptions[0];
-            OnPropertyChanged(nameof(SelectedLanguageOption));
+            if (available.Contains(code, StringComparer.OrdinalIgnoreCase))
+                LanguageOptions.Add(new LanguageOption(code, GetLanguageDisplayName(code)));
         }
-        finally
+
+        foreach (var code in available)
         {
-            _isUpdatingLanguage = false;
+            if (!Array.Exists(preferredOrder, p => string.Equals(p, code, StringComparison.OrdinalIgnoreCase)))
+                LanguageOptions.Add(new LanguageOption(code, GetLanguageDisplayName(code)));
         }
+    }
+
+    private void UpdateAutoLanguageLabel()
+    {
+        var autoOption = LanguageOptions.FirstOrDefault(o =>
+            string.Equals(o.Code, "auto", StringComparison.OrdinalIgnoreCase));
+        if (autoOption is not null)
+            autoOption.DisplayName = _loc["settings.language_auto"];
     }
 
     private static string GetLanguageDisplayName(string code) => code.ToLowerInvariant() switch
@@ -1580,7 +1570,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private void OnLanguageChanged()
     {
-        RebuildLanguageOptions();
+        UpdateAutoLanguageLabel();
         RebuildEngineCards();
         RebuildOnboardingItems();
         OnPropertyChanged(nameof(CpuWorkersBadge));
@@ -1861,11 +1851,51 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private void ShowSavedToast()
     {
+        _savedToastCts?.Cancel();
+        _savedToastCts?.Dispose();
+        var cts = new CancellationTokenSource();
+        _savedToastCts = cts;
+
         ShowSavedBanner = true;
         _ = Task.Run(async () =>
         {
-            await Task.Delay(1500).ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() => ShowSavedBanner = false);
+            try
+            {
+                await Task.Delay(1500, cts.Token).ConfigureAwait(false);
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (ReferenceEquals(_savedToastCts, cts))
+                        ShowSavedBanner = false;
+                });
+            }
+            catch (OperationCanceledException)
+            {
+                // Superseded by a newer save toast or shutdown.
+            }
         });
+    }
+
+    public void Dispose()
+    {
+        _queue.JobUpdated -= OnQueueJobUpdated;
+        _loc.LanguageChanged -= OnLanguageChanged;
+        _engineManager.EngineChanged -= OnEngineChanged;
+
+        foreach (var item in Items)
+            item.Detach();
+
+        foreach (var cts in _activeDownloads.Values)
+        {
+            cts.Cancel();
+            cts.Dispose();
+        }
+
+        _activeDownloads.Clear();
+        _onboardingCts?.Cancel();
+        _onboardingCts?.Dispose();
+        _updateDownloadCts?.Cancel();
+        _updateDownloadCts?.Dispose();
+        _savedToastCts?.Cancel();
+        _savedToastCts?.Dispose();
     }
 }
