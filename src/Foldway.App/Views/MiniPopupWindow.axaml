@@ -1,0 +1,225 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Foldway.App.ViewModels"
+        x:Class="Foldway.App.Views.MiniPopupWindow"
+        x:DataType="vm:MiniPopupViewModel"
+        Title="{Binding HeaderTitle}"
+        Icon="/Assets/foldway.ico"
+        Width="400"
+        SizeToContent="Height"
+        CanResize="False"
+        SystemDecorations="None"
+        Topmost="True"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        TransparencyLevelHint="Transparent">
+
+  <Border Background="{StaticResource RailBrush}"
+          BorderBrush="{StaticResource BorderHoverBrush}"
+          BorderThickness="1"
+          CornerRadius="{StaticResource RadiusPanel}"
+          Padding="16">
+    <StackPanel Spacing="12">
+      <!-- Compact Draggable Header -->
+      <Grid x:Name="DragHeader" ColumnDefinitions="*,Auto" ColumnSpacing="8" Background="Transparent" Cursor="SizeAll">
+        <Grid Grid.Column="0" ColumnDefinitions="Auto,*" ColumnSpacing="8" VerticalAlignment="Center">
+          <Image Grid.Column="0"
+                 Source="/Assets/foldway-256.png"
+                 Width="22" Height="22"
+                 RenderOptions.BitmapInterpolationMode="HighQuality"
+                 VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding HeaderTitle}"
+                     FontWeight="SemiBold"
+                     FontSize="13"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+        </Grid>
+
+        <Button Grid.Column="1"
+                Classes="ghost"
+                MinWidth="28" MinHeight="28"
+                Padding="6"
+                Command="{Binding CloseCommand}"
+                AutomationProperties.Name="{Binding Strings.PopupClose}">
+          <Path Data="{StaticResource IconClose}" Width="12" Height="12" Stretch="Uniform"
+                Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75"
+                StrokeLineCap="Round" VerticalAlignment="Center" />
+        </Button>
+      </Grid>
+
+      <!-- STATE A1: Mixed Format Picker -->
+      <StackPanel IsVisible="{Binding IsPickerMode}" Spacing="10">
+        <TextBlock Text="{Binding PickerSubtitle}" Classes="muted" TextWrapping="Wrap" />
+
+        <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Disabled" Padding="0,0,6,0">
+          <ItemsControl ItemsSource="{Binding PickerGroups}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PickerFormatGroupViewModel">
+                <Border Background="{StaticResource SurfaceBrush}"
+                        BorderBrush="{StaticResource BorderBrushDefault}"
+                        BorderThickness="1"
+                        CornerRadius="{StaticResource RadiusControl}"
+                        Padding="10,8"
+                        Margin="0,0,0,6">
+                  <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <Border Grid.Column="0"
+                            Background="{StaticResource AccentSubtleBrush}"
+                            BorderBrush="{StaticResource AccentBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{StaticResource RadiusBadge}"
+                            Padding="7,3"
+                            VerticalAlignment="Center">
+                      <TextBlock Text="{Binding SourceExtensionUpper}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" FontWeight="SemiBold" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding CountBadge}" FontSize="12" FontWeight="Medium" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding FilesSummary}" Classes="muted" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FilesSummary}" />
+                    </StackPanel>
+
+                    <ComboBox Grid.Column="2"
+                              ItemsSource="{Binding Options}"
+                              SelectedItem="{Binding SelectedOption}"
+                              MinWidth="150"
+                              VerticalAlignment="Center" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <StackPanel IsVisible="{Binding IsDownloadingEngine}" Spacing="4">
+          <TextBlock Text="{Binding DownloadStatusText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+          <ProgressBar Classes="slim" Value="{Binding DownloadProgress}" />
+        </StackPanel>
+
+        <DockPanel LastChildFill="False">
+          <Button DockPanel.Dock="Left"
+                  Classes="ghost"
+                  MinHeight="32"
+                  IsVisible="{Binding IsDownloadingEngine}"
+                  Command="{Binding CancelCommand}"
+                  Content="{Binding Strings.ConvertCancel}" />
+          <Button DockPanel.Dock="Right"
+                  Classes="primary"
+                  Command="{Binding ConvertPickerCommand}"
+                  Content="{Binding Strings.PopupConvertNow}" />
+        </DockPanel>
+      </StackPanel>
+
+      <!-- STATE A2: Missing Engine One-Click Download & Convert -->
+      <StackPanel IsVisible="{Binding IsMissingEngineMode}" Spacing="10">
+        <TextBlock Text="{Binding MissingEngineBody}" Classes="muted" TextWrapping="Wrap" />
+
+        <StackPanel IsVisible="{Binding IsDownloadingEngine}" Spacing="4">
+          <TextBlock Text="{Binding DownloadStatusText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+          <ProgressBar Classes="slim" Value="{Binding DownloadProgress}" />
+        </StackPanel>
+
+        <DockPanel LastChildFill="False">
+          <Button DockPanel.Dock="Left"
+                  Classes="ghost"
+                  MinHeight="32"
+                  Command="{Binding CancelCommand}"
+                  Content="{Binding Strings.ConvertCancel}" />
+          <Button DockPanel.Dock="Right"
+                  Classes="primary"
+                  Command="{Binding DownloadAndConvertCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource IconDownload}" Width="13" Height="13" Stretch="Uniform"
+                    Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Strings.PopupDownloadAndConvert}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </DockPanel>
+      </StackPanel>
+
+      <!-- STATE B1: IDM-style Progress (>500ms or transitioned from State A) -->
+      <StackPanel IsVisible="{Binding IsProgressMode}" Spacing="8">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding ProgressHeadline}"
+                     FontWeight="Medium"
+                     TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1"
+                     Text="{Binding ProgressPercentText}"
+                     Classes="mono"
+                     Foreground="{StaticResource AccentTextBrush}"
+                     VerticalAlignment="Center" />
+        </Grid>
+
+        <ProgressBar Classes="slim" Value="{Binding ProgressValue}" />
+
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+          <TextBlock Grid.Column="0"
+                     Text="{Binding ProgressDetail}"
+                     Classes="mono"
+                     Foreground="{StaticResource TextMutedBrush}"
+                     VerticalAlignment="Center"
+                     TextTrimming="CharacterEllipsis" />
+          <Button Grid.Column="1"
+                  Classes="ghost"
+                  Padding="8,4"
+                  Command="{Binding CancelCommand}"
+                  Content="{Binding Strings.ConvertCancel}" />
+        </Grid>
+      </StackPanel>
+
+      <!-- STATE B2: IDM-style Completion / Error Card (<500ms direct or post-progress) -->
+      <StackPanel IsVisible="{Binding IsResultMode}" Spacing="10">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+          <Border Grid.Column="0"
+                  Width="28" Height="28" CornerRadius="{StaticResource RadiusControl}"
+                  IsVisible="{Binding IsCompletedMode}"
+                  Background="{StaticResource SuccessSubtleBrush}"
+                  BorderBrush="{StaticResource SuccessBorderBrush}" BorderThickness="1"
+                  VerticalAlignment="Center">
+            <Path Data="{StaticResource IconCheck}" Width="14" Height="14" Stretch="Uniform"
+                  Stroke="{StaticResource SuccessTextBrush}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Border Grid.Column="0"
+                  Width="28" Height="28" CornerRadius="{StaticResource RadiusControl}"
+                  IsVisible="{Binding IsErrorMode}"
+                  Background="{StaticResource ErrorSubtleBrush}"
+                  BorderBrush="{StaticResource ErrorBorderBrush}" BorderThickness="1"
+                  VerticalAlignment="Center">
+            <Path Data="{StaticResource IconAlert}" Width="14" Height="14" Stretch="Uniform"
+                  Stroke="{StaticResource ErrorTextBrush}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round"
+                  HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+
+          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+            <TextBlock Text="{Binding ResultMessage}" FontWeight="Medium" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding ResultMeta}" Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ResultMeta}" />
+          </StackPanel>
+        </Grid>
+
+        <DockPanel LastChildFill="False">
+          <Button DockPanel.Dock="Right"
+                  Classes="primary"
+                  IsVisible="{Binding IsCompletedMode}"
+                  Command="{Binding OpenFolderCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <Path Data="{StaticResource IconFolder}" Width="13" Height="13" Stretch="Uniform"
+                    Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round"
+                    VerticalAlignment="Center" />
+              <TextBlock Text="{Binding Strings.PopupOpenFolder}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button DockPanel.Dock="Right"
+                  Classes="secondary"
+                  IsVisible="{Binding ShowFooterClose}"
+                  Command="{Binding CloseCommand}"
+                  Content="{Binding Strings.PopupClose}" />
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

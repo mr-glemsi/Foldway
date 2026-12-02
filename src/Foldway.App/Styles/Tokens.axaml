@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- AMOLED Surfaces -->
+  <Color x:Key="CanvasColor">#000000</Color>
+  <Color x:Key="RailColor">#0A0B0E</Color>
+  <Color x:Key="DropzoneBackgroundColor">#07080B</Color>
+  <Color x:Key="SurfaceColor">#111318</Color>
+  <Color x:Key="SurfaceElevatedColor">#151820</Color>
+  <Color x:Key="SurfaceHoverColor">#181C24</Color>
+  <Color x:Key="SurfacePressedColor">#1F242E</Color>
+
+  <!-- Borders -->
+  <Color x:Key="BorderColor">#1E222B</Color>
+  <Color x:Key="BorderHoverColor">#2E3442</Color>
+  <Color x:Key="BorderSubtleColor">#151820</Color>
+
+  <!-- Accent -->
+  <Color x:Key="AccentColor">#3B82F6</Color>
+  <Color x:Key="AccentHoverColor">#2563EB</Color>
+  <Color x:Key="AccentPressedColor">#1D4ED8</Color>
+  <Color x:Key="AccentTextColor">#60A5FA</Color>
+  <Color x:Key="AccentSubtleColor">#0E1C33</Color>
+  <Color x:Key="AccentBorderColor">#1E3A6E</Color>
+  <Color x:Key="AccentBorderHoverColor">#254C8F</Color>
+
+  <!-- Text (all >= 4.5:1 against Canvas/Surface/SurfacePressed) -->
+  <Color x:Key="TextPrimaryColor">#F4F6FA</Color>
+  <Color x:Key="TextSecondaryColor">#A0A8B8</Color>
+  <Color x:Key="TextMutedColor">#8992A6</Color>
+  <Color x:Key="OnAccentColor">#FFFFFF</Color>
+  <Color x:Key="OverlayScrimColor">#CC000000</Color>
+
+  <!-- Semantic -->
+  <Color x:Key="SuccessColor">#22C55E</Color>
+  <Color x:Key="SuccessTextColor">#4ADE80</Color>
+  <Color x:Key="SuccessSubtleColor">#0B2316</Color>
+  <Color x:Key="SuccessBorderColor">#17492B</Color>
+  <Color x:Key="WarningColor">#F59E0B</Color>
+  <Color x:Key="WarningTextColor">#FBBF24</Color>
+  <Color x:Key="WarningSubtleColor">#241A08</Color>
+  <Color x:Key="WarningBorderColor">#4A320A</Color>
+  <Color x:Key="ErrorColor">#EF4444</Color>
+  <Color x:Key="ErrorTextColor">#F87171</Color>
+  <Color x:Key="ErrorSubtleColor">#260E10</Color>
+  <Color x:Key="ErrorBorderColor">#4C1D24</Color>
+
+  <!-- Brushes -->
+  <SolidColorBrush x:Key="CanvasBrush" Color="{StaticResource CanvasColor}" />
+  <SolidColorBrush x:Key="RailBrush" Color="{StaticResource RailColor}" />
+  <SolidColorBrush x:Key="DropzoneBackgroundBrush" Color="{StaticResource DropzoneBackgroundColor}" />
+  <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+  <SolidColorBrush x:Key="SurfaceElevatedBrush" Color="{StaticResource SurfaceElevatedColor}" />
+  <SolidColorBrush x:Key="SurfaceHoverBrush" Color="{StaticResource SurfaceHoverColor}" />
+  <SolidColorBrush x:Key="SurfacePressedBrush" Color="{StaticResource SurfacePressedColor}" />
+  <SolidColorBrush x:Key="BorderBrushDefault" Color="{StaticResource BorderColor}" />
+  <SolidColorBrush x:Key="BorderHoverBrush" Color="{StaticResource BorderHoverColor}" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+  <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentColor}" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="{StaticResource AccentHoverColor}" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="{StaticResource AccentPressedColor}" />
+  <SolidColorBrush x:Key="AccentTextBrush" Color="{StaticResource AccentTextColor}" />
+  <SolidColorBrush x:Key="AccentSubtleBrush" Color="{StaticResource AccentSubtleColor}" />
+  <SolidColorBrush x:Key="AccentBorderBrush" Color="{StaticResource AccentBorderColor}" />
+  <SolidColorBrush x:Key="AccentBorderHoverBrush" Color="{StaticResource AccentBorderHoverColor}" />
+  <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
+  <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
+  <SolidColorBrush x:Key="TextMutedBrush" Color="{StaticResource TextMutedColor}" />
+  <SolidColorBrush x:Key="OnAccentBrush" Color="{StaticResource OnAccentColor}" />
+  <SolidColorBrush x:Key="OverlayScrimBrush" Color="{StaticResource OverlayScrimColor}" />
+  <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+  <SolidColorBrush x:Key="SuccessTextBrush" Color="{StaticResource SuccessTextColor}" />
+  <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{StaticResource SuccessSubtleColor}" />
+  <SolidColorBrush x:Key="SuccessBorderBrush" Color="{StaticResource SuccessBorderColor}" />
+  <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+  <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningTextColor}" />
+  <SolidColorBrush x:Key="WarningSubtleBrush" Color="{StaticResource WarningSubtleColor}" />
+  <SolidColorBrush x:Key="WarningBorderBrush" Color="{StaticResource WarningBorderColor}" />
+  <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
+  <SolidColorBrush x:Key="ErrorTextBrush" Color="{StaticResource ErrorTextColor}" />
+  <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{StaticResource ErrorSubtleColor}" />
+  <SolidColorBrush x:Key="ErrorBorderBrush" Color="{StaticResource ErrorBorderColor}" />
+
+  <!-- Corner Radii -->
+  <CornerRadius x:Key="RadiusPanel">12</CornerRadius>
+  <CornerRadius x:Key="RadiusRow">10</CornerRadius>
+  <CornerRadius x:Key="RadiusControl">8</CornerRadius>
+  <CornerRadius x:Key="RadiusBadge">6</CornerRadius>
+
+  <FontFamily x:Key="UiFont">Segoe UI Variable, Segoe UI, Inter, Arial</FontFamily>
+  <FontFamily x:Key="MonoFont">Cascadia Mono, Consolas, monospace</FontFamily>
+</ResourceDictionary>

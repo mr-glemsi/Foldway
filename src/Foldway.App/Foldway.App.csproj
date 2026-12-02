@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <PublishAot>true</PublishAot>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StripSymbols>true</StripSymbols>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\foldway.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="..\..\assets\foldway.ico" Link="Assets\foldway.ico" />
+    <AvaloniaResource Include="..\..\assets\foldway-256.png" Link="Assets\foldway-256.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.3.23" Condition="'$(Configuration)' == 'Debug'" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Foldway.Core\Foldway.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\locales\*.json" Link="locales\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\manifests\engines.json" Link="manifests\engines.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\foldway.ico" Link="assets\foldway.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\Foldway.ShellExtension\build\Foldway.ShellExtension.dll" Link="Foldway.ShellExtension.dll" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Foldway.ShellExtension\build\Foldway.ShellExtension.dll')" />
+    <None Include="..\..\installer\sparse\Foldway.Sparse.msix" Link="Foldway.Sparse.msix" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\installer\sparse\Foldway.Sparse.msix')" />
+  </ItemGroup>
+</Project>

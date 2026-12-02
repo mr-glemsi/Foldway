@@ -1,0 +1,1059 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Foldway.App.ViewModels"
+        x:Class="Foldway.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="Foldway"
+        Icon="/Assets/foldway.ico"
+        Width="1080"
+        Height="700"
+        MinWidth="880"
+        MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+  <Window.KeyBindings>
+    <KeyBinding Gesture="Ctrl+Enter" Command="{Binding StartConvertCommand}" />
+  </Window.KeyBindings>
+
+  <Grid>
+    <!-- Main Shell -->
+    <Grid ColumnDefinitions="216,*">
+      <!-- Left Navigation Rail -->
+      <Border Grid.Column="0"
+              Background="{StaticResource RailBrush}"
+              BorderBrush="{StaticResource BorderBrushDefault}"
+              BorderThickness="0,0,1,0"
+              Padding="14,18">
+        <DockPanel LastChildFill="True">
+          <!-- Brand Header -->
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="4,0,4,20">
+            <Image Source="/Assets/foldway-256.png"
+                   Width="28" Height="28"
+                   RenderOptions.BitmapInterpolationMode="HighQuality"
+                   VerticalAlignment="Center" />
+            <TextBlock Text="Foldway" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </StackPanel>
+
+          <!-- Rail Footer -->
+          <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="4,12,4,0">
+            <Border Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrushDefault}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource RadiusControl}"
+                    Padding="10,8">
+              <StackPanel Spacing="3">
+                <TextBlock Text="{Binding CpuWorkersBadge}" Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding GpuWorkersBadge}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding AppVersionText}" Classes="mono" Foreground="{StaticResource TextMutedBrush}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <!-- Navigation Items -->
+          <StackPanel Spacing="4">
+            <Button Classes="nav"
+                    Classes.active="{Binding IsConvertTab}"
+                    Command="{Binding ShowConvertTabCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="nav-icon" Data="{StaticResource IconConvert}" Width="15" Height="15" Stretch="Uniform"
+                      StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Strings.NavConvert}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="nav"
+                    Classes.active="{Binding IsEnginesTab}"
+                    Command="{Binding ShowEnginesTabCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="nav-icon" Data="{StaticResource IconEngines}" Width="15" Height="15" Stretch="Uniform"
+                      StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Strings.NavEngines}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="nav"
+                    Classes.active="{Binding IsSettingsTab}"
+                    Command="{Binding ShowSettingsTabCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <Path Classes="nav-icon" Data="{StaticResource IconSettings}" Width="15" Height="15" Stretch="Uniform"
+                      StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Strings.NavSettings}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <!-- Main Workspace -->
+      <Grid Grid.Column="1" Background="{StaticResource CanvasBrush}" Margin="24,20" RowDefinitions="Auto,*">
+
+        <!-- In-App Update Notification Banner (Cueway-style, MainWindow only) -->
+        <Grid Grid.Row="0" IsVisible="{Binding ShowUpdateBanner}" Margin="0,0,0,14">
+          <!-- State 1: Update Available -->
+          <Border IsVisible="{Binding IsUpdateBannerAvailable}"
+                  Background="{StaticResource AccentSubtleBrush}"
+                  BorderBrush="{StaticResource AccentBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusRow}"
+                  MinHeight="48"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+              <Path Grid.Column="0"
+                    Data="{StaticResource IconDownload}" Width="15" Height="15" Stretch="Uniform"
+                    Stroke="{StaticResource AccentTextBrush}" StrokeThickness="1.75"
+                    StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+
+              <TextBlock Grid.Column="1"
+                         Text="{Binding UpdateBannerMessage}"
+                         FontWeight="SemiBold"
+                         FontSize="13"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{Binding UpdateBannerMessage}"
+                         VerticalAlignment="Center" />
+
+              <Border Grid.Column="2"
+                      IsVisible="{Binding HasUpdateAssetSize}"
+                      Background="{StaticResource SurfaceElevatedBrush}"
+                      BorderBrush="{StaticResource AccentBorderBrush}"
+                      BorderThickness="1"
+                      CornerRadius="{StaticResource RadiusBadge}"
+                      Padding="7,2"
+                      VerticalAlignment="Center">
+                <TextBlock Text="{Binding UpdateAssetSizeText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" />
+              </Border>
+
+              <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="primary"
+                        MinHeight="28"
+                        Padding="12,4"
+                        FontSize="12"
+                        Command="{Binding DownloadAppUpdateCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Data="{StaticResource IconDownload}" Width="12" Height="12" Stretch="Uniform"
+                          Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75"
+                          StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Strings.UpdateBannerDownload}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Button Classes="ghost"
+                        MinWidth="28" MinHeight="28" Padding="6"
+                        Command="{Binding DismissUpdateBannerCommand}"
+                        AutomationProperties.Name="{Binding Strings.UpdateBannerDismiss}">
+                  <Path Data="{StaticResource IconClose}" Width="12" Height="12" Stretch="Uniform"
+                        Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75"
+                        StrokeLineCap="Round" VerticalAlignment="Center" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- State 2: Downloading Update (inline progress bar) -->
+          <Border IsVisible="{Binding IsDownloadingAppUpdate}"
+                  Background="{StaticResource AccentSubtleBrush}"
+                  BorderBrush="{StaticResource AccentBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusRow}"
+                  MinHeight="48"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Grid.Column="0" Spacing="6" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                  <TextBlock Grid.Column="0"
+                             Text="{Binding UpdateBannerMessage}"
+                             FontWeight="Medium"
+                             FontSize="12"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             TextTrimming="CharacterEllipsis"
+                             VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1"
+                             Text="{Binding UpdateDownloadPercentText}"
+                             Classes="mono"
+                             FontWeight="SemiBold"
+                             Foreground="{StaticResource AccentTextBrush}"
+                             VerticalAlignment="Center" />
+                </Grid>
+                <ProgressBar Classes="slim" Value="{Binding UpdateDownloadProgress}" />
+              </StackPanel>
+
+              <Button Grid.Column="1"
+                      Classes="ghost"
+                      MinHeight="28"
+                      Padding="12,4"
+                      FontSize="12"
+                      VerticalAlignment="Center"
+                      Command="{Binding CancelAppUpdateDownloadCommand}"
+                      Content="{Binding Strings.ConvertCancel}" />
+            </Grid>
+          </Border>
+
+          <!-- State 3: Downloaded & Ready to Install -->
+          <Border IsVisible="{Binding IsUpdateReadyToInstall}"
+                  Background="{StaticResource SuccessSubtleBrush}"
+                  BorderBrush="{StaticResource SuccessBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusRow}"
+                  MinHeight="48"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Path Grid.Column="0"
+                    Data="{StaticResource IconCheck}" Width="15" Height="15" Stretch="Uniform"
+                    Stroke="{StaticResource SuccessTextBrush}" StrokeThickness="1.75"
+                    StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+
+              <TextBlock Grid.Column="1"
+                         Text="{Binding UpdateBannerMessage}"
+                         FontWeight="SemiBold"
+                         FontSize="13"
+                         Foreground="{StaticResource TextPrimaryBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{Binding UpdateBannerMessage}"
+                         VerticalAlignment="Center" />
+
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="primary"
+                        MinHeight="28"
+                        Padding="12,4"
+                        FontSize="12"
+                        Command="{Binding InstallAppUpdateCommand}"
+                        Content="{Binding Strings.UpdateBannerInstall}" />
+                <Button Classes="ghost"
+                        MinWidth="28" MinHeight="28" Padding="6"
+                        Command="{Binding DismissUpdateBannerCommand}"
+                        AutomationProperties.Name="{Binding Strings.UpdateBannerDismiss}">
+                  <Path Data="{StaticResource IconClose}" Width="12" Height="12" Stretch="Uniform"
+                        Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75"
+                        StrokeLineCap="Round" VerticalAlignment="Center" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- State 4: Download Error -->
+          <Border IsVisible="{Binding HasUpdateDownloadError}"
+                  Background="{StaticResource ErrorSubtleBrush}"
+                  BorderBrush="{StaticResource ErrorBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusRow}"
+                  MinHeight="48"
+                  Padding="14,10">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+              <Path Grid.Column="0"
+                    Data="{StaticResource IconAlert}" Width="15" Height="15" Stretch="Uniform"
+                    Stroke="{StaticResource ErrorTextBrush}" StrokeThickness="1.75"
+                    StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+
+              <TextBlock Grid.Column="1"
+                         Text="{Binding UpdateDownloadError}"
+                         FontSize="12"
+                         Foreground="{StaticResource ErrorTextBrush}"
+                         TextTrimming="CharacterEllipsis"
+                         ToolTip.Tip="{Binding UpdateDownloadError}"
+                         VerticalAlignment="Center" />
+
+              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Classes="secondary"
+                        MinHeight="28"
+                        Padding="12,4"
+                        FontSize="12"
+                        Command="{Binding DownloadAppUpdateCommand}"
+                        Content="{Binding Strings.UpdateBannerDownload}" />
+                <Button Classes="ghost"
+                        MinWidth="28" MinHeight="28" Padding="6"
+                        Command="{Binding DismissUpdateBannerCommand}"
+                        AutomationProperties.Name="{Binding Strings.UpdateBannerDismiss}">
+                  <Path Data="{StaticResource IconClose}" Width="12" Height="12" Stretch="Uniform"
+                        Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75"
+                        StrokeLineCap="Round" VerticalAlignment="Center" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </Grid>
+
+        <!-- Active Tab Content -->
+        <Grid Grid.Row="1">
+
+        <!-- TAB 1: CONVERT -->
+        <Grid IsVisible="{Binding IsConvertTab}" RowDefinitions="Auto,Auto,Auto,*">
+          <!-- Header Toolbar -->
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,16">
+            <TextBlock Grid.Column="0" Text="{Binding Strings.ConvertTitle}" Classes="h1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+              <Button Classes="secondary" Click="OnAddFilesClick">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Data="{StaticResource IconPlus}" Width="13" Height="13" Stretch="Uniform"
+                        Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.75" StrokeLineCap="Round" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Strings.ConvertAddFiles}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="secondary"
+                      Command="{Binding ClearDoneCommand}"
+                      IsVisible="{Binding HasFinishedItems}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Data="{StaticResource IconTrash}" Width="13" Height="13" Stretch="Uniform"
+                        Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Strings.ConvertClearDone}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Classes="secondary"
+                      Command="{Binding CancelAllCommand}"
+                      IsVisible="{Binding HasActiveJobs}">
+                <TextBlock Text="{Binding Strings.ConvertCancelAll}" VerticalAlignment="Center" />
+              </Button>
+
+              <Button Classes="primary" Command="{Binding StartConvertCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Data="{StaticResource IconPlay}" Width="12" Height="12" Stretch="Uniform"
+                        Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Strings.ConvertStart}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <!-- Dropzone -->
+          <Border x:Name="DropZoneBorder"
+                  Grid.Row="1"
+                  Classes="dropzone"
+                  Margin="0,0,0,14">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+              <Border Grid.Column="0"
+                      Width="40" Height="40" CornerRadius="{StaticResource RadiusRow}"
+                      Background="{StaticResource SurfaceBrush}"
+                      BorderBrush="{StaticResource BorderBrushDefault}"
+                      BorderThickness="1"
+                      VerticalAlignment="Center">
+                <Path Data="{StaticResource IconUpload}" Width="18" Height="18" Stretch="Uniform"
+                      Stroke="{StaticResource AccentTextBrush}" StrokeThickness="1.75"
+                      StrokeLineCap="Round" StrokeJoin="Round"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Strings.ConvertDropTitle}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Strings.ConvertDropSubtitle}" Classes="muted" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Strings.ConvertDropFormats}" Classes="mono" Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2"
+                      Classes="secondary"
+                      VerticalAlignment="Center"
+                      Click="OnAddFilesClick">
+                <TextBlock Text="{Binding Strings.ConvertBrowse}" />
+              </Button>
+            </Grid>
+          </Border>
+
+          <!-- Batch Target & PDF Tools Bar -->
+          <Border Grid.Row="2"
+                  IsVisible="{Binding HasBatchToolbar}"
+                  Background="{StaticResource SurfaceBrush}"
+                  BorderBrush="{StaticResource BorderBrushDefault}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusControl}"
+                  Padding="12,8"
+                  Margin="0,0,0,12">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <StackPanel Grid.Column="0"
+                          Orientation="Horizontal"
+                          Spacing="10"
+                          IsVisible="{Binding HasBatchTargets}"
+                          VerticalAlignment="Center">
+                <TextBlock Text="{Binding Strings.ConvertTargetAll}" Classes="muted" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding BatchTargets}"
+                          SelectedItem="{Binding SelectedBatchTarget}"
+                          MinWidth="110" />
+              </StackPanel>
+
+              <StackPanel Grid.Column="1"
+                          Orientation="Horizontal"
+                          Spacing="8"
+                          VerticalAlignment="Center">
+                <Button Classes="secondary"
+                        IsVisible="{Binding CanMergeStagedPdfs}"
+                        Command="{Binding MergeStagedPdfsCommand}"
+                        Content="{Binding MergeStagedPdfsLabel}" />
+                <Button Classes="secondary"
+                        IsVisible="{Binding CanCombineStagedImagesToPdf}"
+                        Command="{Binding CombineStagedImagesToPdfCommand}"
+                        Content="{Binding CombineStagedImagesToPdfLabel}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+
+          <!-- Queue Area -->
+          <Grid Grid.Row="3">
+            <!-- Empty State -->
+            <Border Classes="panel"
+                    IsVisible="{Binding IsQueueEmpty}"
+                    Padding="32">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8" MaxWidth="420">
+                <TextBlock Text="{Binding Strings.ConvertEmptyTitle}" Classes="h2" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding Strings.ConvertEmptyHint}" Classes="muted" TextAlignment="Center" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <!-- Live Queue List -->
+            <ListBox ItemsSource="{Binding Items}"
+                     IsVisible="{Binding HasQueueItems}"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Padding="0,0,10,0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.Styles>
+                <Style Selector="ListBoxItem">
+                  <Setter Property="Padding" Value="0" />
+                  <Setter Property="Margin" Value="0,0,0,8" />
+                  <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
+                  <Setter Property="Background" Value="Transparent" />
+                </Style>
+                <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
+                  <Setter Property="Background" Value="Transparent" />
+                </Style>
+              </ListBox.Styles>
+
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:QueueItemViewModel">
+                  <Border Classes="row">
+                    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto,Auto">
+                      <!-- Extension Badge -->
+                      <Border Grid.Row="0" Grid.Column="0"
+                              Background="{StaticResource SurfaceElevatedBrush}"
+                              BorderBrush="{StaticResource BorderBrushDefault}"
+                              BorderThickness="1"
+                              CornerRadius="{StaticResource RadiusBadge}"
+                              Padding="8,4"
+                              Margin="0,0,12,0"
+                              VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SourceExtensionBadge}"
+                                   Classes="mono"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource AccentTextBrush}" />
+                      </Border>
+
+                      <!-- File Name + Status / Error -->
+                      <StackPanel Grid.Row="0" Grid.Column="1" Spacing="2" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="{Binding FileName}"
+                                   FontWeight="Medium"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding FileName}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <TextBlock Text="{Binding FileSizeText}" Classes="mono" Foreground="{StaticResource TextMutedBrush}" />
+                          <TextBlock Text="·" Classes="mono" Foreground="{StaticResource TextMutedBrush}" />
+                          <TextBlock Text="{Binding StatusText}" Classes="mono"
+                                     IsVisible="{Binding IsStatusQueued}" Foreground="{StaticResource TextSecondaryBrush}" />
+                          <TextBlock Text="{Binding StatusText}" Classes="mono"
+                                     IsVisible="{Binding IsStatusRunning}" Foreground="{StaticResource AccentTextBrush}" />
+                          <TextBlock Text="{Binding StatusText}" Classes="mono"
+                                     IsVisible="{Binding IsStatusCompleted}" Foreground="{StaticResource SuccessTextBrush}" />
+                          <TextBlock Text="{Binding StatusText}" Classes="mono"
+                                     IsVisible="{Binding IsStatusFailed}" Foreground="{StaticResource ErrorTextBrush}" />
+                          <TextBlock Text="{Binding ElapsedText}" Classes="mono"
+                                     IsVisible="{Binding IsStatusCompleted}" Foreground="{StaticResource TextMutedBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding ErrorMessage}"
+                                   IsVisible="{Binding HasError}"
+                                   Foreground="{StaticResource ErrorTextBrush}"
+                                   FontSize="11"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip.Tip="{Binding ErrorMessage}" />
+                      </StackPanel>
+
+                      <!-- Target Format + Preset -->
+                      <StackPanel Grid.Row="0" Grid.Column="2"
+                                  Orientation="Horizontal"
+                                  Spacing="8"
+                                  VerticalAlignment="Center"
+                                  IsVisible="{Binding CanConfigure}"
+                                  Margin="0,0,10,0">
+                        <Path Data="{StaticResource IconArrowRight}" Width="14" Height="14" Stretch="Uniform"
+                              Stroke="{StaticResource TextMutedBrush}" StrokeThickness="1.75"
+                              StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding AvailableTargets}"
+                                  SelectedItem="{Binding SelectedTarget}"
+                                  MinWidth="88" />
+                        <ComboBox ItemsSource="{Binding AvailablePresets}"
+                                  SelectedItem="{Binding SelectedPreset}"
+                                  MinWidth="172">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PresetOption">
+                              <TextBlock Text="{Binding Label}" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
+
+                      <!-- Row Actions -->
+                      <StackPanel Grid.Row="0" Grid.Column="3" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                        <Button Classes="secondary"
+                                IsVisible="{Binding CanOpenFolder}"
+                                Command="{Binding OpenFolderCommand}"
+                                MinHeight="28"
+                                Padding="10,4">
+                          <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Data="{StaticResource IconFolder}" Width="13" Height="13" Stretch="Uniform"
+                                  Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                  StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertOpenFolder}" FontSize="12" VerticalAlignment="Center" />
+                          </StackPanel>
+                        </Button>
+
+                        <Button Classes="ghost"
+                                IsVisible="{Binding CanCancel}"
+                                Command="{Binding CancelCommand}"
+                                MinWidth="28" MinHeight="28" Padding="6"
+                                AutomationProperties.Name="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertCancel}">
+                          <Path Data="{StaticResource IconClose}" Width="13" Height="13" Stretch="Uniform"
+                                Stroke="{StaticResource WarningTextBrush}" StrokeThickness="1.75" StrokeLineCap="Round" VerticalAlignment="Center" />
+                        </Button>
+
+                        <Button Classes="ghost"
+                                IsVisible="{Binding CanRemove}"
+                                Command="{Binding RemoveCommand}"
+                                MinWidth="28" MinHeight="28" Padding="6"
+                                AutomationProperties.Name="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertRemove}">
+                          <Path Data="{StaticResource IconClose}" Width="13" Height="13" Stretch="Uniform"
+                                Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75" StrokeLineCap="Round" VerticalAlignment="Center" />
+                        </Button>
+                      </StackPanel>
+
+                      <!-- Image Scale / Quality Strip (libvips) & PDF Split Page Range -->
+                      <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Spacing="6">
+                        <WrapPanel Orientation="Horizontal"
+                                   IsVisible="{Binding ShowImageOptions}"
+                                   Margin="0,8,0,0">
+                          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,14,4">
+                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertImageScale}"
+                                       Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <NumericUpDown Minimum="10" Maximum="400" Increment="10" FormatString="0"
+                                           Value="{Binding ImageScaleValue}"
+                                           MinWidth="96"
+                                           VerticalAlignment="Center" />
+                          </StackPanel>
+
+                          <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,0,4">
+                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertImageQuality}"
+                                       Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                            <NumericUpDown Minimum="1" Maximum="100" Increment="5" FormatString="0"
+                                           Value="{Binding ImageQualityValue}"
+                                           MinWidth="92"
+                                           VerticalAlignment="Center" />
+                          </StackPanel>
+                        </WrapPanel>
+
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8"
+                                    IsVisible="{Binding ShowPdfSplitOptions}"
+                                    Margin="0,8,0,0">
+                          <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertPdfPagesLabel}"
+                                     Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                          <TextBox Text="{Binding PdfPageRange}"
+                                   Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.ConvertPdfPagesPlaceholder}"
+                                   MinWidth="210"
+                                   VerticalAlignment="Center" />
+                        </StackPanel>
+                      </StackPanel>
+
+                      <!-- Progress Bar -->
+                      <ProgressBar Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4"
+                                   Classes="slim"
+                                   Value="{Binding Progress}"
+                                   IsVisible="{Binding ShowProgress}"
+                                   Margin="0,8,0,0" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Grid>
+        </Grid>
+
+        <!-- TAB 2: ENGINES -->
+        <Grid IsVisible="{Binding IsEnginesTab}" RowDefinitions="Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16" Margin="0,0,0,16">
+            <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Strings.EnginesTitle}" Classes="h1" />
+              <TextBlock Text="{Binding Strings.EnginesSubtitle}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+              <TextBlock Text="{Binding ManifestStatusText}"
+                         IsVisible="{Binding HasManifestStatus}"
+                         Classes="mono"
+                         Foreground="{StaticResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" />
+              <Button Classes="secondary" Command="{Binding CheckUpdatesCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <Path Data="{StaticResource IconRefresh}" Width="13" Height="13" Stretch="Uniform"
+                        Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                  <TextBlock Text="{Binding Strings.EnginesCheckUpdates}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0">
+            <ItemsControl ItemsSource="{Binding EngineCards}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EngineCardViewModel">
+                  <Border Classes="row" Margin="0,0,0,10">
+                    <Grid RowDefinitions="Auto,Auto">
+                      <!-- Card Header Row -->
+                      <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <StackPanel Grid.Column="0" Spacing="4">
+                          <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,4" />
+                            <Border Background="{StaticResource SurfaceElevatedBrush}"
+                                    BorderBrush="{StaticResource BorderBrushDefault}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusBadge}"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,8,4">
+                              <TextBlock Text="{Binding BadgeText}" Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                            <Border IsVisible="{Binding HasHardwareBadge}"
+                                    Background="{StaticResource AccentSubtleBrush}"
+                                    BorderBrush="{StaticResource AccentBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RadiusBadge}"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,0,4">
+                              <StackPanel Orientation="Horizontal" Spacing="5">
+                                <Path Data="{StaticResource IconCpu}" Width="11" Height="11" Stretch="Uniform"
+                                      Stroke="{StaticResource AccentTextBrush}" StrokeThickness="1.75" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding HardwareBadge}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Border>
+                          </WrapPanel>
+
+                          <TextBlock Text="{Binding CategoryBadge}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap" />
+
+                          <TextBlock Text="{Binding VersionSizeText}"
+                                     IsVisible="{Binding HasVersionSize}"
+                                     Classes="mono"
+                                     Foreground="{StaticResource TextSecondaryBrush}" />
+
+                          <TextBlock Text="{Binding DetailPath}"
+                                     IsVisible="{Binding HasDetailPath}"
+                                     Classes="mono"
+                                     Foreground="{StaticResource TextMutedBrush}"
+                                     TextWrapping="Wrap" />
+
+                          <TextBlock Text="{Binding ErrorMessage}"
+                                     IsVisible="{Binding HasError}"
+                                     Foreground="{StaticResource ErrorTextBrush}"
+                                     FontSize="11"
+                                     TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <!-- Status Pill & Action Buttons -->
+                        <StackPanel Grid.Column="1" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Top">
+                          <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+                            <Border IsVisible="{Binding IsReady}"
+                                    Background="{StaticResource SuccessSubtleBrush}"
+                                    BorderBrush="{StaticResource SuccessBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusBadge}" Padding="10,4"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding StatusText}" Classes="mono" Foreground="{StaticResource SuccessTextBrush}" FontWeight="SemiBold" />
+                            </Border>
+                            <Border IsVisible="{Binding IsUpdateAvailable}"
+                                    Background="{StaticResource AccentSubtleBrush}"
+                                    BorderBrush="{StaticResource AccentBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusBadge}" Padding="10,4"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding StatusText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" FontWeight="SemiBold" />
+                            </Border>
+                            <Border IsVisible="{Binding IsMissing}"
+                                    Background="{StaticResource WarningSubtleBrush}"
+                                    BorderBrush="{StaticResource WarningBorderBrush}" BorderThickness="1" CornerRadius="{StaticResource RadiusBadge}" Padding="10,4"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding StatusText}" Classes="mono" Foreground="{StaticResource WarningTextBrush}" FontWeight="SemiBold" />
+                            </Border>
+                            <Border IsVisible="{Binding IsPlanned}"
+                                    Background="{StaticResource SurfaceElevatedBrush}"
+                                    BorderBrush="{StaticResource BorderBrushDefault}" BorderThickness="1" CornerRadius="{StaticResource RadiusBadge}" Padding="10,4"
+                                    VerticalAlignment="Center">
+                              <TextBlock Text="{Binding StatusText}" Classes="mono" Foreground="{StaticResource TextMutedBrush}" />
+                            </Border>
+                          </StackPanel>
+
+                          <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
+                            <Button Classes="primary"
+                                    IsVisible="{Binding CanDownload}"
+                                    Command="{Binding DownloadOrUpdateCommand}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Data="{StaticResource IconDownload}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesDownload}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+
+                            <Button Classes="primary"
+                                    IsVisible="{Binding CanUpdate}"
+                                    Command="{Binding DownloadOrUpdateCommand}">
+                              <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Data="{StaticResource IconRefresh}" Width="13" Height="13" Stretch="Uniform"
+                                      Stroke="{StaticResource OnAccentBrush}" StrokeThickness="1.75" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesUpdate}" VerticalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+
+                            <Button Classes="secondary"
+                                    IsVisible="{Binding IsBusy}"
+                                    Command="{Binding CancelCommand}"
+                                    Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesCancel}" />
+
+                            <Button Classes="ghost"
+                                    IsVisible="{Binding ShowUninstallButton}"
+                                    Command="{Binding UninstallCommand}"
+                                    MinHeight="32"
+                                    Padding="10,6"
+                                    Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesUninstall}" />
+
+                            <Button Classes="ghost"
+                                    IsVisible="{Binding SupportsManualPath}"
+                                    Command="{Binding ToggleManualPathCommand}"
+                                    MinWidth="32" MinHeight="32"
+                                    Padding="6"
+                                    AutomationProperties.Name="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesCustomPath}">
+                              <Path Data="{StaticResource IconSliders}" Width="13" Height="13" Stretch="Uniform"
+                                    Stroke="{StaticResource TextSecondaryBrush}" StrokeThickness="1.75" StrokeLineCap="Round" VerticalAlignment="Center" />
+                            </Button>
+                          </StackPanel>
+                        </StackPanel>
+                      </Grid>
+
+                      <!-- Download Progress & Custom Path Editor -->
+                      <StackPanel Grid.Row="1" Spacing="8">
+                        <StackPanel IsVisible="{Binding IsBusy}" Spacing="4" Margin="0,10,0,0">
+                          <TextBlock Text="{Binding BusyStageText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+                          <ProgressBar Classes="slim" Value="{Binding DownloadProgress}" />
+                        </StackPanel>
+
+                        <Border IsVisible="{Binding IsManualPathExpanded}"
+                                Background="{StaticResource SurfaceElevatedBrush}"
+                                BorderBrush="{StaticResource BorderBrushDefault}"
+                                BorderThickness="1"
+                                CornerRadius="{StaticResource RadiusControl}"
+                                Padding="10,8"
+                                Margin="0,10,0,0">
+                          <StackPanel Spacing="6">
+                            <TextBlock Text="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesCustomPath}"
+                                       Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" />
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                              <TextBox Grid.Column="0"
+                                       Text="{Binding ManualPath}"
+                                       Watermark="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesCustomPathPlaceholder}" />
+                              <Button Grid.Column="1"
+                                      Classes="secondary"
+                                      Command="{Binding BrowseManualPathCommand}"
+                                      Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesBrowseExe}" />
+                              <Button Grid.Column="2"
+                                      Classes="ghost"
+                                      MinHeight="32"
+                                      Command="{Binding ResetManualPathCommand}"
+                                      Content="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Strings.EnginesResetPath}" />
+                            </Grid>
+                          </StackPanel>
+                        </Border>
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </Grid>
+
+        <!-- TAB 3: SETTINGS -->
+        <Grid IsVisible="{Binding IsSettingsTab}" RowDefinitions="Auto,*">
+          <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,0,0,16">
+            <TextBlock Grid.Column="0" Text="{Binding Strings.SettingsTitle}" Classes="h1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            <Border Grid.Column="1"
+                    IsVisible="{Binding ShowSavedBanner}"
+                    Background="{StaticResource SuccessSubtleBrush}"
+                    BorderBrush="{StaticResource SuccessBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{StaticResource RadiusBadge}"
+                    Padding="10,4"
+                    VerticalAlignment="Center">
+              <TextBlock Text="{Binding Strings.SettingsSaved}" Classes="mono" Foreground="{StaticResource SuccessTextBrush}" />
+            </Border>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" Padding="0,0,10,0">
+            <StackPanel Spacing="16" MaxWidth="740" HorizontalAlignment="Stretch" Margin="0,0,0,12">
+
+              <!-- Section 1: General (Language) -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Strings.SettingsSectionGeneral}" Classes="section-title" Margin="2,0,0,0" />
+                <Border Classes="row" Padding="16,14">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                    <TextBlock Text="{Binding Strings.SettingsLanguage}"
+                               VerticalAlignment="Center"
+                               FontWeight="Medium"
+                               TextWrapping="Wrap" />
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding LanguageOptions}"
+                              SelectedItem="{Binding SelectedLanguageOption}"
+                              MinWidth="220">
+                      <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LanguageOption">
+                          <TextBlock Text="{Binding DisplayName}" />
+                        </DataTemplate>
+                      </ComboBox.ItemTemplate>
+                    </ComboBox>
+                  </Grid>
+                </Border>
+              </StackPanel>
+
+              <!-- Section 2: Output Location & Conflict Policy -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Strings.SettingsSectionOutput}" Classes="section-title" Margin="2,0,0,0" />
+                <Border Classes="row" Padding="16,14">
+                  <StackPanel Spacing="14">
+                    <!-- Output Location -->
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Strings.SettingsOutputMode}" FontWeight="Medium" />
+                      <RadioButton GroupName="OutputMode"
+                                   IsChecked="{Binding IsSameFolderOutput}"
+                                   Content="{Binding Strings.SettingsOutputSameFolder}" />
+                      <RadioButton GroupName="OutputMode"
+                                   IsChecked="{Binding IsCustomFolderOutput}"
+                                   Content="{Binding Strings.SettingsOutputCustomFolder}" />
+
+                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="24,2,0,0" IsVisible="{Binding IsCustomFolderOutput}">
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding CustomOutputDirectory}" />
+                        <Button Grid.Column="1"
+                                Classes="secondary"
+                                Click="OnBrowseOutputFolderClick"
+                                Content="{Binding Strings.SettingsBrowseFolder}" />
+                      </Grid>
+                    </StackPanel>
+
+                    <Border Classes="divider" />
+
+                    <!-- Same-Name File Conflict -->
+                    <StackPanel Spacing="8">
+                      <TextBlock Text="{Binding Strings.SettingsConflictPolicy}" FontWeight="Medium" />
+                      <RadioButton GroupName="ConflictPolicy"
+                                   IsChecked="{Binding IsRenameConflict}"
+                                   Content="{Binding Strings.SettingsConflictRename}" />
+                      <RadioButton GroupName="ConflictPolicy"
+                                   IsChecked="{Binding IsOverwriteConflict}"
+                                   Content="{Binding Strings.SettingsConflictOverwrite}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Section 3: Explorer Context Menu Integration -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Strings.SettingsShellTitle}" Classes="section-title" Margin="2,0,0,0" />
+                <Border Classes="row" Padding="16,14">
+                  <StackPanel Spacing="14">
+                    <!-- Modern Windows 11 Menu -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                      <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Strings.SettingsShellSparse}" FontWeight="Medium" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding ModernMenuSubtitleText}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1"
+                                    IsChecked="{Binding IsModernMenuEnabled, Mode=TwoWay}"
+                                    IsEnabled="{Binding CanToggleModernMenu}"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Strings.SettingsShellSparse}" />
+                    </Grid>
+
+                    <Border Classes="divider" />
+
+                    <!-- Classic Context Menu -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                      <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Strings.SettingsShellClassic}" FontWeight="Medium" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Strings.SettingsShellClassicDesc}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ToggleSwitch Grid.Column="1"
+                                    IsChecked="{Binding IsClassicMenuEnabled, Mode=TwoWay}"
+                                    IsEnabled="{Binding CanToggleClassicMenu}"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Strings.SettingsShellClassic}" />
+                    </Grid>
+
+                    <TextBlock IsVisible="{Binding HasShellRegistrationMessage}"
+                               Text="{Binding ShellRegistrationMessage}"
+                               Classes="mono"
+                               Foreground="{StaticResource AccentTextBrush}"
+                               TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- Section 4: App Updates & Version -->
+              <StackPanel Spacing="8">
+                <TextBlock Text="{Binding Strings.SettingsUpdatesTitle}" Classes="section-title" Margin="2,0,0,0" />
+                <Border Classes="row" Padding="16,14">
+                  <StackPanel Spacing="14">
+                    <!-- Startup Check Toggle -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                      <TextBlock Grid.Column="0"
+                                 Text="{Binding Strings.SettingsUpdatesAutoCheck}"
+                                 FontWeight="Medium"
+                                 TextWrapping="Wrap"
+                                 VerticalAlignment="Center" />
+                      <ToggleSwitch Grid.Column="1"
+                                    IsChecked="{Binding CheckForUpdatesOnStartup, Mode=TwoWay}"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="{Binding Strings.SettingsUpdatesAutoCheck}" />
+                    </Grid>
+
+                    <Border Classes="divider" />
+
+                    <!-- Current Version & Manual Check Button -->
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                      <StackPanel Grid.Column="0" Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding CurrentVersionLabel}"
+                                   FontWeight="Medium"
+                                   TextWrapping="Wrap" />
+                        <TextBlock IsVisible="{Binding HasSettingsUpdateStatus}"
+                                   Text="{Binding SettingsUpdateStatusText}"
+                                   Classes="mono"
+                                   Foreground="{StaticResource AccentTextBrush}"
+                                   TextWrapping="Wrap" />
+                      </StackPanel>
+
+                      <Button Grid.Column="1"
+                              Classes="secondary"
+                              VerticalAlignment="Center"
+                              Command="{Binding CheckAppUpdateNowCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <Path Data="{StaticResource IconRefresh}" Width="13" Height="13" Stretch="Uniform"
+                                Stroke="{StaticResource TextPrimaryBrush}" StrokeThickness="1.75"
+                                StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+                          <TextBlock Text="{Binding Strings.SettingsUpdatesCheckNow}" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                    </Grid>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <!-- First-Run Onboarding Overlay -->
+    <Border IsVisible="{Binding ShowOnboarding}"
+            Background="{StaticResource OverlayScrimBrush}"
+            Padding="24">
+      <Border Classes="panel"
+              Background="{StaticResource RailBrush}"
+              BorderBrush="{StaticResource BorderHoverBrush}"
+              MaxWidth="560"
+              Padding="24"
+              HorizontalAlignment="Center"
+              VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+            <Border Grid.Column="0"
+                    Width="34" Height="34" CornerRadius="{StaticResource RadiusRow}"
+                    Background="{StaticResource AccentSubtleBrush}"
+                    BorderBrush="{StaticResource AccentBorderBrush}" BorderThickness="1"
+                    VerticalAlignment="Center">
+              <Path Data="{StaticResource IconDownload}" Width="16" Height="16" Stretch="Uniform"
+                    Stroke="{StaticResource AccentTextBrush}" StrokeThickness="1.75"
+                    StrokeLineCap="Round" StrokeJoin="Round"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Strings.OnboardingTitle}" Classes="h1" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Strings.OnboardingSubtitle}" Classes="muted" TextWrapping="Wrap" />
+            </StackPanel>
+          </Grid>
+
+          <Border Background="{StaticResource SuccessSubtleBrush}"
+                  BorderBrush="{StaticResource SuccessBorderBrush}"
+                  BorderThickness="1"
+                  CornerRadius="{StaticResource RadiusControl}"
+                  Padding="12,8">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+              <Path Grid.Column="0" Data="{StaticResource IconCheck}" Width="14" Height="14" Stretch="Uniform"
+                    Stroke="{StaticResource SuccessTextBrush}" StrokeThickness="2"
+                    StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1"
+                         Text="{Binding Strings.OnboardingIncludedNote}"
+                         FontSize="12"
+                         Foreground="{StaticResource SuccessTextBrush}"
+                         TextWrapping="Wrap"
+                         VerticalAlignment="Center" />
+            </Grid>
+          </Border>
+
+          <ScrollViewer MaxHeight="280" HorizontalScrollBarVisibility="Disabled" Padding="0,0,8,0">
+            <ItemsControl ItemsSource="{Binding OnboardingItems}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:OnboardingEngineItemViewModel">
+                  <Border Classes="row" Margin="0,0,0,8">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                      <CheckBox Grid.Column="0"
+                                IsChecked="{Binding IsSelected}"
+                                IsEnabled="{Binding CanToggleSelection}"
+                                VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Formats}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <Border Grid.Column="2"
+                              Background="{StaticResource SurfaceElevatedBrush}"
+                              BorderBrush="{StaticResource BorderBrushDefault}"
+                              BorderThickness="1"
+                              CornerRadius="{StaticResource RadiusBadge}"
+                              Padding="8,3"
+                              VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusText}" Classes="mono" Foreground="{StaticResource TextSecondaryBrush}" />
+                      </Border>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+
+          <StackPanel IsVisible="{Binding IsOnboardingInstalling}" Spacing="6">
+            <TextBlock Text="{Binding OnboardingStatusText}" Classes="mono" Foreground="{StaticResource AccentTextBrush}" TextTrimming="CharacterEllipsis" />
+            <ProgressBar Classes="slim" Value="{Binding OnboardingProgress}" />
+          </StackPanel>
+
+          <DockPanel LastChildFill="False">
+            <Button DockPanel.Dock="Left"
+                    Classes="ghost"
+                    MinHeight="32"
+                    Command="{Binding SkipOnboardingCommand}"
+                    Content="{Binding Strings.OnboardingSkip}" />
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8">
+              <Button Classes="secondary"
+                      IsVisible="{Binding IsOnboardingInstalling}"
+                      Command="{Binding CancelOnboardingCommand}"
+                      Content="{Binding Strings.EnginesCancel}" />
+              <Button Classes="primary"
+                      Command="{Binding InstallOnboardingCommand}"
+                      Content="{Binding Strings.OnboardingInstallSelected}" />
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

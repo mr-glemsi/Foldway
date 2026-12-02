@@ -1,0 +1,60 @@
+name: Update Engine Manifests
+
+on:
+  schedule:
+    # Weekly on Monday at 06:00 UTC
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Check upstream versions without modifying manifests or opening a PR'
+        required: false
+        default: false
+        type: boolean
+      force_smoke_test:
+        description: 'Download and run fixture smoke tests even when versions match'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  check-and-update-engines:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream releases, compute SHA256, and run conversion smoke tests
+        id: update
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $args = @()
+          if ('${{ inputs.dry_run }}' -eq 'true') { $args += '-DryRun' }
+          if ('${{ inputs.force_smoke_test }}' -eq 'true') { $args += '-ForceSmokeTest' }
+          & ./scripts/update-engines.ps1 @args
+
+      - name: Create Pull Request for verified manifest updates
+        if: inputs.dry_run != true
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          commit-message: 'chore(manifests): update verified engine versions and SHA256'
+          branch: chore/update-engines
+          delete-branch: true
+          title: 'chore(manifests): weekly engine update & fixture smoke test'
+          body: |
+            Automated weekly check of official upstream releases (`FFmpeg`, `libvips`, `Pandoc`, `qpdf`, and `7-Zip`).
+
+            - Official release assets downloaded and SHA256 checksums recomputed
+            - Real conversion smoke tests executed against `tests/fixtures/`
+            - Updated `manifests/engines.json` and/or `manifests/bundled-tools.json`
+          labels: |
+            automation
+            dependencies

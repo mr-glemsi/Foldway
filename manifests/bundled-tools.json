@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-01T00:00:00Z",
+  "tools": [
+    {
+      "id": "7zip",
+      "displayName": "7-Zip Extra CLI",
+      "repo": "ip7z/7zip",
+      "version": "24.09",
+      "assetPattern": "^7z.*-extra\\.7z$",
+      "downloadUrl": "https://github.com/ip7z/7zip/releases/download/24.09/7z2409-extra.7z",
+      "sha256": "",
+      "sizeBytes": 0
+    }
+  ]
+}

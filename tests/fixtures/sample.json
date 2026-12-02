@@ -1,0 +1,5 @@
+{
+  "name": "Foldway",
+  "version": "1.0.0",
+  "features": ["data", "archive", "media", "image", "office", "pdf"]
+}

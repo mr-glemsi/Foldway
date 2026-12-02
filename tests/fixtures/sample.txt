@@ -1,0 +1,2 @@
+Foldway archive smoke test fixture payload.
+Line 2: 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ.

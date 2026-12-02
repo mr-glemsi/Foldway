@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup MSVC for C++20 Shell Extension
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Build C++20 Foldway.ShellExtension.dll & run COM smoke test
+        shell: pwsh
+        run: |
+          cmake -S src/Foldway.ShellExtension -B src/Foldway.ShellExtension/build -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=Release
+          cmake --build src/Foldway.ShellExtension/build
+          $dll = Get-Item src/Foldway.ShellExtension/build/Foldway.ShellExtension.dll
+          Write-Output "ShellExtension size: $([math]::Round($dll.Length / 1KB, 1)) KB"
+          if ($dll.Length -gt 220KB) { throw "Foldway.ShellExtension.dll exceeded size budget." }
+
+          $tmp = Join-Path ([IO.Path]::GetTempPath()) ("fw-ci-smoke-" + [Guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          try {
+            $exe = Join-Path $tmp "bad.exe"
+            $json = Join-Path $tmp "sample.json"
+            $png = Join-Path $tmp "sample.png"
+            Copy-Item tests/fixtures/sample.json $json
+            Copy-Item tests/fixtures/sample.png $png
+            [IO.File]::WriteAllText($exe, "MZ")
+            $cache = Join-Path $tmp "shell-cache.json"
+            $cacheJson = '{"schemaVersion":1,"appExecutablePath":"","pipeName":"Foldway.CI.Unused","language":"en","menuTitle":"Foldway","mixedSelectionLabel":"Convert Files...","openAppLabel":"Open Foldway","missingEngineBadge":"(Download)","extensions":{"json":[{"targetExtension":"yaml","presetId":null,"label":"-> YAML","engineId":"native-data","isEngineAvailable":true}],"png":[{"targetExtension":"pdf","presetId":null,"label":"-> PDF","engineId":"qpdf","isEngineAvailable":true}]}}'
+            [IO.File]::WriteAllText($cache, $cacheJson, [Text.UTF8Encoding]::new($false))
+            & src/Foldway.ShellExtension/build/Foldway.ShellExtension.SmokeTest.exe $dll.FullName $cache $exe $json $png
+            if ($LASTEXITCODE -ne 0) { throw "ShellExtension SmokeTest failed." }
+          }
+          finally {
+            Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Package Win 11 Sparse MSIX
+        shell: pwsh
+        run: ./installer/sparse/build-sparse-msix.ps1
+
+      - name: Run unit & integration tests
+        run: dotnet test Foldway.sln -c Release
+
+      - name: Publish Native AOT win-x64 & verify zero trim/AOT warnings
+        shell: pwsh
+        run: |
+          $out = dotnet publish src/Foldway.App/Foldway.App.csproj -c Release -r win-x64 -o publish/win-x64 2>&1
+          $out | ForEach-Object { Write-Output $_ }
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed." }
+          $aotWarnings = $out | Select-String -Pattern "warning IL[23]\d{3}"
+          if ($aotWarnings) { throw "Unexpected AOT/trim warnings detected." }
+          $exe = Get-Item publish/win-x64/Foldway.App.exe
+          Write-Output "Foldway.App.exe size: $([math]::Round($exe.Length / 1MB, 2)) MB"
+
+      - name: Build Inno Setup installer
+        shell: pwsh
+        run: ./installer/build-installer.ps1 -SkipPublish

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-01T00:00:00Z",
+  "engines": [
+    {
+      "id": "ffmpeg",
+      "displayName": "FFmpeg (Video & Audio)",
+      "version": "9.1",
+      "license": "GPL/LGPL (External CLI)",
+      "downloadUrl": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip",
+      "sha256": "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd",
+      "archiveType": "zip",
+      "sizeBytes": 119467219,
+      "primaryExecutable": "ffmpeg.exe",
+      "extractMode": "executables",
+      "extractFiles": [
+        "ffmpeg.exe",
+        "ffprobe.exe"
+      ]
+    },
+    {
+      "id": "libvips",
+      "displayName": "libvips (Image)",
+      "version": "8.19.0",
+      "license": "LGPL-2.1 (External CLI)",
+      "downloadUrl": "https://github.com/libvips/build-win64-mxe/releases/download/v8.19.0/vips-dev-x64-all-8.19.0.zip",
+      "sha256": "93ec360ed025340fc50772a1cf708713c2b2f0031f79aaa56887073ec9ca49e9",
+      "archiveType": "zip",
+      "sizeBytes": 19680104,
+      "primaryExecutable": "vips.exe",
+      "extractMode": "bin_tree",
+      "extractFiles": [
+        "vips.exe"
+      ]
+    },
+    {
+      "id": "pandoc",
+      "displayName": "Pandoc (Documents & E-Books)",
+      "version": "3.14",
+      "license": "GPL-2.0 (External CLI)",
+      "downloadUrl": "https://github.com/jgm/pandoc/releases/download/3.14/pandoc-3.14-windows-x86_64.zip",
+      "sha256": "0144b96e8c7b023fd382ec5ef5bdc475e873f1019d6fa72502492df2c9a94a3b",
+      "archiveType": "zip",
+      "sizeBytes": 43614099,
+      "primaryExecutable": "pandoc.exe",
+      "extractMode": "executables",
+      "extractFiles": [
+        "pandoc.exe"
+      ]
+    },
+    {
+      "id": "qpdf",
+      "displayName": "qpdf (PDF Tools)",
+      "version": "12.4.2",
+      "license": "Apache-2.0 (External CLI)",
+      "downloadUrl": "https://github.com/qpdf/qpdf/releases/download/v12.4.2/qpdf-12.4.2-mingw64.zip",
+      "sha256": "773d2fa0c7d161e2271430734338e560a07b25d0edf11ceee8e53de435012766",
+      "archiveType": "zip",
+      "sizeBytes": 24013395,
+      "primaryExecutable": "qpdf.exe",
+      "extractMode": "bin_tree",
+      "extractFiles": [
+        "qpdf.exe"
+      ]
+    }
+  ]
+}
