@@ -35,6 +35,24 @@ public sealed class SettingsStore
             loaded.CpuConcurrency = Math.Clamp(loaded.CpuConcurrency, 1, 16);
             loaded.GpuConcurrency = Math.Clamp(loaded.GpuConcurrency, 1, 2);
             loaded.ManualEnginePaths ??= new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            var migrated = false;
+            if (loaded.UpdateReleasesApiUrl.Contains("gorkemgedik/Foldway", StringComparison.OrdinalIgnoreCase))
+            {
+                loaded.UpdateReleasesApiUrl = "https://api.github.com/repos/mr-glemsi/Foldway/releases/latest";
+                loaded.LastUpdateCheckUtc = null;
+                migrated = true;
+            }
+
+            if (loaded.ManifestUrl.Contains("gorkemgedik/Foldway", StringComparison.OrdinalIgnoreCase))
+            {
+                loaded.ManifestUrl = "https://raw.githubusercontent.com/mr-glemsi/Foldway/main/manifests/engines.json";
+                migrated = true;
+            }
+
+            if (migrated)
+                Save(loaded);
+
             return loaded;
         }
         catch

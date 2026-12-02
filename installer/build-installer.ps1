@@ -78,7 +78,7 @@ if (Test-Path $installerExe) {
     $sizeMb = [math]::Round((Get-Item $installerExe).Length / 1MB, 2)
     $hash = (Get-FileHash -Path $installerExe -Algorithm SHA256).Hash.ToLowerInvariant()
     $shaFile = "$installerExe.sha256"
-    Set-Content -Path $shaFile -Value "$hash  Foldway-Setup-x64.exe" -Encoding UTF8 -NoNewline
+    [System.IO.File]::WriteAllText($shaFile, "$hash  Foldway-Setup-x64.exe`n", (New-Object System.Text.UTF8Encoding($false)))
     Write-Output "Installer built: $installerExe ($sizeMb MB)"
     Write-Output "SHA256: $hash ($shaFile)"
 }

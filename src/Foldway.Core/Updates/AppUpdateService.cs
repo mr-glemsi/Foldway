@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Net.Http.Headers;
+using System.Reflection;
 using System.Text.Json;
 using Foldway.Core.Models;
 using Foldway.Core.Settings;
@@ -9,8 +10,19 @@ namespace Foldway.Core.Updates;
 
 public sealed class AppUpdateService
 {
-    public const string CurrentVersion = "1.0.0";
+    public static readonly string CurrentVersion = ResolveAssemblyVersion();
     public static readonly TimeSpan DefaultCooldown = TimeSpan.FromHours(24);
+
+    private static string ResolveAssemblyVersion()
+    {
+        var raw = typeof(AppUpdateService).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (string.IsNullOrWhiteSpace(raw))
+            return "1.0.0";
+
+        var plus = raw.IndexOf('+');
+        return NormalizeVersion(plus >= 0 ? raw[..plus] : raw);
+    }
 
     private readonly AppSettings _settings;
     private readonly SettingsStore _settingsStore;

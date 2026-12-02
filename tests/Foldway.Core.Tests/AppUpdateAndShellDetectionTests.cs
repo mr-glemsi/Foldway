@@ -64,7 +64,7 @@ public sealed class AppUpdateAndShellDetectionTests : IDisposable
         var store = new SettingsStore(settingsPath);
         var settings = new AppSettings
         {
-            UpdateReleasesApiUrl = "https://api.github.com/repos/gorkemgedik/Foldway/releases/latest"
+            UpdateReleasesApiUrl = "https://api.github.com/repos/mr-glemsi/Foldway/releases/latest"
         };
 
         var fakePayload = new byte[128 * 1024];
@@ -75,7 +75,7 @@ public sealed class AppUpdateAndShellDetectionTests : IDisposable
         {
           "tag_name": "v1.2.0",
           "name": "Foldway v1.2.0",
-          "html_url": "https://github.com/gorkemgedik/Foldway/releases/tag/v1.2.0",
+          "html_url": "https://github.com/mr-glemsi/Foldway/releases/tag/v1.2.0",
           "draft": false,
           "prerelease": false,
           "assets": [
