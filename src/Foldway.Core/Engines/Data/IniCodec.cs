@@ -122,11 +122,12 @@ internal static class IniCodec
     {
         if (node.Kind == DataNodeKind.Array)
         {
-            var hasComplex = node.Items!.Any(i => i.Kind is DataNodeKind.Array or DataNodeKind.Object);
+            var items = node.Items ?? [];
+            var hasComplex = items.Any(i => i.Kind is DataNodeKind.Array or DataNodeKind.Object);
             if (hasComplex)
                 return JsonCodec.Emit(node, pretty: false);
 
-            return string.Join(", ", node.Items.Select(i => i.ToScalarText()));
+            return string.Join(", ", items.Select(i => i.ToScalarText()));
         }
 
         if (node.Kind == DataNodeKind.String)
