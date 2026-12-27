@@ -1330,7 +1330,7 @@ public sealed class MainWindowViewModel : ObservableObject, IDisposable
         EngineCards.Add(CreateManagedOrPathCard(
             "office",
             _officeEngine.DisplayName,
-            "DOCX · DOC · RTF · TXT · ODT · PPTX · PPT · XLSX · XLS · CSV ↔ PDF",
+            "DOCX · DOC · RTF · TXT · ODT · PPTX · PPT · PPSX · PPS · ODP · XLSX · XLS · CSV ↔ PDF",
             _loc["engines.office_desc"],
             "soffice.exe",
             supportsDownload: false));

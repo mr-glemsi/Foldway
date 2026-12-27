@@ -81,7 +81,7 @@
   "engines.ffmpeg_desc": "Конвертация видео и аудио (MP4, MKV, MOV, WebM, AVI, GIF, MP3, M4A, WAV, FLAC, AAC, OGG, OPUS, AIFF) с автоопределением GPU NVENC / AMF / QSV.",
   "engines.libvips_desc": "Быстрая конвертация и масштабирование PNG, JPG, WebP, AVIF, JXL, JP2, GIF, HEIC/HEIF, ICO, BMP, SVG, TIFF.",
   "engines.pandoc_desc": "Конвертация документов и электронных книг между TXT, Markdown, HTML, DOCX, ODT, RTF, EPUB, RST, Org и LaTeX.",
-  "engines.office_desc": "Конвертация офисных документов (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, XLSX, XLS, CSV ↔ PDF) через MS Office COM или LibreOffice.",
+  "engines.office_desc": "Конвертация офисных документов (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, PPSX, PPS, ODP, XLSX, XLS, CSV ↔ PDF) через MS Office COM или LibreOffice.",
   "engines.qpdf_desc": "Объединение, разделение, сжатие PDF и встроенное создание PDF из изображений.",
   "onboarding.title": "Добро пожаловать в Foldway",
   "onboarding.subtitle": "Выберите дополнительные модули для загрузки сейчас. Все файлы загружаются с официальных релизов GitHub и проверяются по SHA256.",

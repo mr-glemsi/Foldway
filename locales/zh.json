@@ -81,7 +81,7 @@
   "engines.ffmpeg_desc": "音视频转码 (MP4, MKV, MOV, WebM, AVI, GIF, MP3, M4A, WAV, FLAC, AAC, OGG, OPUS, AIFF)，支持 NVENC / AMF / QSV GPU 自动检测。",
   "engines.libvips_desc": "高速图像转换与缩放，支持 PNG、JPG、WebP、AVIF、JXL、JP2、GIF、HEIC/HEIF、ICO、BMP、SVG、TIFF。",
   "engines.pandoc_desc": "在 TXT、Markdown、HTML、DOCX、ODT、RTF、EPUB、RST、Org 和 LaTeX 之间转换文档和电子书。",
-  "engines.office_desc": "通过 MS Office COM 或 LibreOffice 批处理管线转换办公文档 (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, XLSX, XLS, CSV ↔ PDF)。",
+  "engines.office_desc": "通过 MS Office COM 或 LibreOffice 批处理管线转换办公文档 (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, PPSX, PPS, ODP, XLSX, XLS, CSV ↔ PDF)。",
   "engines.qpdf_desc": "PDF 合并、拆分、压缩以及原生图片转 PDF。",
   "onboarding.title": "欢迎使用 Foldway",
   "onboarding.subtitle": "选择要立即下载的可选媒体与图像模块。所有下载均来自官方 GitHub 发布并经 SHA256 校验。",

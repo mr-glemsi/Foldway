@@ -81,7 +81,7 @@
   "engines.ffmpeg_desc": "Transcodage vidéo et audio (MP4, MKV, MOV, WebM, AVI, GIF, MP3, M4A, WAV, FLAC, AAC, OGG, OPUS, AIFF) avec détection GPU NVENC / AMF / QSV.",
   "engines.libvips_desc": "Conversion et redimensionnement rapide d'images PNG, JPG, WebP, AVIF, JXL, JP2, GIF, HEIC/HEIF, ICO, BMP, SVG, TIFF.",
   "engines.pandoc_desc": "Conversion de documents et livres numériques entre TXT, Markdown, HTML, DOCX, ODT, RTF, EPUB, RST, Org et LaTeX.",
-  "engines.office_desc": "Conversion de documents bureautiques (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, XLSX, XLS, CSV ↔ PDF) via MS Office COM ou LibreOffice.",
+  "engines.office_desc": "Conversion de documents bureautiques (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, PPSX, PPS, ODP, XLSX, XLS, CSV ↔ PDF) via MS Office COM ou LibreOffice.",
   "engines.qpdf_desc": "Fusion, division, compression PDF et création native d'Image vers PDF.",
   "onboarding.title": "Bienvenue dans Foldway",
   "onboarding.subtitle": "Choisissez les modules média et image optionnels à télécharger maintenant. Tous les téléchargements proviennent de GitHub officiel et sont vérifiés par SHA256.",

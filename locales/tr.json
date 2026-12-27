@@ -81,7 +81,7 @@
   "engines.ffmpeg_desc": "Otomatik NVENC / AMF / QSV GPU tespiti ile video ve ses dönüştürme (MP4, MKV, MOV, WebM, AVI, GIF, MP3, M4A, WAV, FLAC, AAC, OGG, OPUS, AIFF).",
   "engines.libvips_desc": "PNG, JPG, WebP, AVIF, JXL, JP2, GIF, HEIC/HEIF, ICO, BMP, SVG, TIFF için yüksek hızlı görsel dönüştürme ve ölçekleme.",
   "engines.pandoc_desc": "TXT, Markdown, HTML, DOCX, ODT, RTF, EPUB, RST, Org ve LaTeX arasında belge ve e-kitap dönüştürme.",
-  "engines.office_desc": "MS Office COM veya LibreOffice toplu boru hattı ile ofis belgesi dönüştürme (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, XLSX, XLS, CSV ↔ PDF).",
+  "engines.office_desc": "MS Office COM veya LibreOffice toplu boru hattı ile ofis belgesi dönüştürme (DOCX, DOC, RTF, TXT, ODT, PPTX, PPT, PPSX, PPS, ODP, XLSX, XLS, CSV ↔ PDF).",
   "engines.qpdf_desc": "PDF birleştirme, bölme, sıkıştırma ve yerleşik Görselden PDF oluşturma.",
   "onboarding.title": "Foldway'e Hoş Geldiniz",
   "onboarding.subtitle": "Hemen indirmek istediğiniz medya ve görsel modüllerini seçin. Tüm indirmeler resmi GitHub sürümlerinden SHA256 ile doğrulanır.",

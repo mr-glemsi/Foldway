@@ -12,14 +12,14 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
     private static readonly HashSet<string> Inputs = new(StringComparer.OrdinalIgnoreCase)
     {
         "docx", "doc", "rtf", "txt", "odt", "html", "htm",
-        "pptx", "ppt", "odp",
+        "pptx", "ppt", "ppsx", "pps", "pptm", "ppsm", "odp",
         "xlsx", "xls", "ods", "csv",
         "pdf"
     };
 
     private static readonly HashSet<string> Outputs = new(StringComparer.OrdinalIgnoreCase)
     {
-        "pdf", "docx", "rtf", "txt", "odt", "pptx", "xlsx", "csv"
+        "pdf", "docx", "rtf", "txt", "odt", "pptx", "ppsx", "odp", "xlsx", "csv"
     };
 
     private static readonly HashSet<string> WordInputs = new(StringComparer.OrdinalIgnoreCase)
@@ -34,12 +34,12 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
 
     private static readonly HashSet<string> PowerPointInputs = new(StringComparer.OrdinalIgnoreCase)
     {
-        "pptx", "ppt", "odp"
+        "pptx", "ppt", "ppsx", "pps", "pptm", "ppsm", "odp"
     };
 
     private static readonly HashSet<string> PowerPointOutputs = new(StringComparer.OrdinalIgnoreCase)
     {
-        "pdf", "pptx"
+        "pdf", "pptx", "ppsx", "odp"
     };
 
     private static readonly HashSet<string> ExcelInputs = new(StringComparer.OrdinalIgnoreCase)
@@ -93,7 +93,7 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
         if (string.Equals(src, dst, StringComparison.OrdinalIgnoreCase))
             return false;
 
-        if (src == "pdf" && dst == "pptx")
+        if (src == "pdf" && dst is "pptx" or "ppsx" or "odp")
             return info.LibreOfficePath is not null;
 
         if (WordInputs.Contains(src) && WordOutputs.Contains(dst))
@@ -201,8 +201,12 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
         if (!string.IsNullOrWhiteSpace(inFilter))
             args.Add($"--infilter={inFilter}");
 
+        var convertToSpec = dst == "ppsx"
+            ? "ppsx:Impress MS PowerPoint 2007 XML AutoPlay"
+            : dst;
+
         args.Add("--convert-to");
-        args.Add(dst);
+        args.Add(convertToSpec);
         args.Add("--outdir");
         args.Add(outDir);
 
@@ -217,8 +221,8 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
         if (info.LibreOfficePath is null)
             return false;
 
-        // OpenDocument sources/targets and PDF->PPTX are native to LibreOffice.
-        if (src is "odt" or "odp" or "ods" || dst == "odt" || (src == "pdf" && dst == "pptx"))
+        // OpenDocument sources/targets and PDF->presentation are native to LibreOffice.
+        if (src is "odt" or "odp" or "ods" || dst is "odt" or "odp" || (src == "pdf" && dst is "pptx" or "ppsx" or "odp"))
             return true;
 
         if (WordInputs.Contains(src) && WordOutputs.Contains(dst))
@@ -316,6 +320,11 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
                 appKind == "Word"
                     ? NativeComDispatch.ComArg.FromInt(0)
                     : NativeComDispatch.ComArg.FromBool(false));
+        }
+        else if (appKind == "PowerPoint")
+        {
+            TrySetProperty(app, "DisplayAlerts", NativeComDispatch.ComArg.FromInt(1)); // ppAlertsNone
+            TrySetProperty(app, "AutomationSecurity", NativeComDispatch.ComArg.FromInt(3)); // msoAutomationSecurityForceDisable
         }
         if (appKind == "Excel")
             TrySetProperty(app, "ScreenUpdating", NativeComDispatch.ComArg.FromBool(false));
@@ -532,9 +541,13 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
 
         try
         {
-            var saveFormat = dstExt == "pptx"
-                ? 24 // ppSaveAsOpenXMLPresentation
-                : 32; // ppSaveAsPDF
+            var saveFormat = dstExt switch
+            {
+                "pptx" => 24, // ppSaveAsOpenXMLPresentation
+                "ppsx" => 28, // ppSaveAsOpenXMLShow
+                "odp" => 35,  // ppSaveAsOpenDocumentPresentation
+                _ => 32       // ppSaveAsPDF
+            };
             using var _ = pres.InvokeMethod(
                 "SaveAs",
                 NativeComDispatch.ComArg.FromString(tempOutputPath),
@@ -624,7 +637,7 @@ public sealed partial class OfficeConverterEngine : IBatchConverterEngine
             var inFilter = (src, dst) switch
             {
                 ("pdf", "docx" or "rtf" or "txt" or "odt") => "writer_pdf_import",
-                ("pdf", "pptx") => "impress_pdf_import",
+                ("pdf", "pptx" or "ppsx" or "odp") => "impress_pdf_import",
                 _ => null
             };
             return (dst, inFilter);

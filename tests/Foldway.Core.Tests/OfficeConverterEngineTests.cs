@@ -56,25 +56,46 @@ public sealed class OfficeConverterEngineTests : IDisposable
         Assert.True(msOnly.CanConvert("txt", "pdf"));
         Assert.True(msOnly.CanConvert("doc", "docx"));
         Assert.True(msOnly.CanConvert("pptx", "pdf"));
+        Assert.True(msOnly.CanConvert("pptx", "ppsx"));
+        Assert.True(msOnly.CanConvert("pptx", "odp"));
         Assert.True(msOnly.CanConvert("ppt", "pptx"));
+        Assert.True(msOnly.CanConvert("ppsx", "pdf"));
+        Assert.True(msOnly.CanConvert("ppsx", "pptx"));
+        Assert.True(msOnly.CanConvert("ppsx", "odp"));
+        Assert.True(msOnly.CanConvert("pps", "pdf"));
+        Assert.True(msOnly.CanConvert("pps", "ppsx"));
+        Assert.True(msOnly.CanConvert("pptm", "pdf"));
+        Assert.True(msOnly.CanConvert("ppsm", "pptx"));
         Assert.True(msOnly.CanConvert("xlsx", "pdf"));
         Assert.True(msOnly.CanConvert("xlsx", "csv"));
         Assert.True(msOnly.CanConvert("csv", "xlsx"));
         Assert.True(msOnly.CanConvert("pdf", "docx"));
         Assert.True(msOnly.CanConvert("pdf", "txt"));
         Assert.False(msOnly.CanConvert("txt", "txt"));
+        Assert.False(msOnly.CanConvert("ppsx", "ppsx"));
         Assert.False(msOnly.CanConvert("pdf", "pptx")); // LibreOffice only
+        Assert.False(msOnly.CanConvert("pdf", "ppsx")); // LibreOffice only
+        Assert.False(msOnly.CanConvert("pdf", "odp"));  // LibreOffice only
 
         var loOnly = new OfficeConverterEngine(() => new OfficeInstallationInfo(null, null, null, "soffice.exe"));
         Assert.True(loOnly.CanConvert("docx", "pdf"));
         Assert.True(loOnly.CanConvert("odt", "pdf"));
         Assert.True(loOnly.CanConvert("odp", "pdf"));
+        Assert.True(loOnly.CanConvert("ppsx", "pdf"));
+        Assert.True(loOnly.CanConvert("ppsx", "pptx"));
+        Assert.True(loOnly.CanConvert("pps", "odp"));
+        Assert.True(loOnly.CanConvert("pptm", "pdf"));
+        Assert.True(loOnly.CanConvert("ppsm", "ppsx"));
         Assert.True(loOnly.CanConvert("ods", "pdf"));
         Assert.True(loOnly.CanConvert("txt", "odt"));
         Assert.True(loOnly.CanConvert("pdf", "docx"));
         Assert.True(loOnly.CanConvert("pdf", "pptx"));
+        Assert.True(loOnly.CanConvert("pdf", "ppsx"));
+        Assert.True(loOnly.CanConvert("pdf", "odp"));
         Assert.True(loOnly.SupportsBatch("pdf"));
         Assert.True(loOnly.SupportsBatch("txt"));
+        Assert.True(loOnly.SupportsBatch("ppsx"));
+        Assert.True(loOnly.SupportsBatch("odp"));
         Assert.True(loOnly.SupportsBatch("xlsx"));
     }
 
@@ -105,6 +126,13 @@ public sealed class OfficeConverterEngineTests : IDisposable
             [@"C:\docs\slides.pdf"],
             "impress_pdf_import");
         Assert.Contains("--infilter=impress_pdf_import", pdfImportArgs);
+
+        var ppsxExportArgs = OfficeConverterEngine.BuildLibreOfficeArguments(
+            profileDir,
+            outDir,
+            "ppsx",
+            [@"C:\docs\slides.pptx"]);
+        Assert.Contains("ppsx:Impress MS PowerPoint 2007 XML AutoPlay", ppsxExportArgs);
     }
 
     [Fact]
@@ -184,6 +212,86 @@ public sealed class OfficeConverterEngineTests : IDisposable
             Assert.True(rPdfTxt.Success, $"pdf->txt: {rPdfTxt.ErrorMessage}");
             Assert.True(new FileInfo(pdfToTxt).Length > 100);
         }
+    }
+
+    [Fact]
+    public async Task Real_MsPowerPoint_Converts_Ppsx_Pptx_Odp_And_Pdf_When_Available()
+    {
+        var info = OfficeLocator.Locate(new AppSettings());
+        if (info.PowerPointPath is null)
+            return;
+
+        var srcPpsx = Path.Combine(_tempDir, "sample_show.ppsx");
+        await NativeComDispatch.RunOnStaThreadAsync(
+            () =>
+            {
+                using var app = NativeComDispatch.ComDispatchObject.CreateFromProgId("PowerPoint.Application");
+                try
+                {
+                    using var presCollectionVal = app.GetProperty("Presentations");
+                    using var presCollection = presCollectionVal.AsDispatch();
+                    using var presVal = presCollection.InvokeMethod("Add", NativeComDispatch.ComArg.FromInt(0)); // WithWindow = msoFalse
+                    using var pres = presVal.AsDispatch();
+                    try
+                    {
+                        using var slidesVal = pres.GetProperty("Slides");
+                        using var slides = slidesVal.AsDispatch();
+                        using var _slide = slides.InvokeMethod(
+                            "Add",
+                            NativeComDispatch.ComArg.FromInt(1),
+                            NativeComDispatch.ComArg.FromInt(12)); // ppLayoutBlank
+                        using var _saved = pres.InvokeMethod(
+                            "SaveAs",
+                            NativeComDispatch.ComArg.FromString(srcPpsx),
+                            NativeComDispatch.ComArg.FromInt(28)); // ppSaveAsOpenXMLShow
+                    }
+                    finally
+                    {
+                        try { using var _ = pres.InvokeMethod("Close"); } catch { }
+                    }
+                }
+                finally
+                {
+                    try { using var _ = app.InvokeMethod("Quit"); } catch { }
+                }
+
+                return 0;
+            },
+            TimeSpan.FromSeconds(60),
+            ["POWERPNT"],
+            CancellationToken.None);
+
+        Assert.True(File.Exists(srcPpsx));
+
+        var engine = new OfficeConverterEngine(() => info);
+
+        var ppsxToPdf = Path.Combine(_tempDir, "from_ppsx.pdf");
+        var rPdf = await engine.ConvertAsync(new ConversionRequest(srcPpsx, ppsxToPdf, "ppsx", "pdf"), null, CancellationToken.None);
+        Assert.True(rPdf.Success, $"ppsx->pdf: {rPdf.ErrorMessage}");
+        Assert.StartsWith("%PDF-", System.Text.Encoding.ASCII.GetString((await File.ReadAllBytesAsync(ppsxToPdf))[..5]));
+
+        var ppsxToPptx = Path.Combine(_tempDir, "from_ppsx.pptx");
+        var rPptx = await engine.ConvertAsync(new ConversionRequest(srcPpsx, ppsxToPptx, "ppsx", "pptx"), null, CancellationToken.None);
+        Assert.True(rPptx.Success, $"ppsx->pptx: {rPptx.ErrorMessage}");
+        var pptxBytes = await File.ReadAllBytesAsync(ppsxToPptx);
+        Assert.Equal([(byte)'P', (byte)'K'], pptxBytes[..2]);
+
+        var ppsxToOdp = Path.Combine(_tempDir, "from_ppsx.odp");
+        var rOdp = await engine.ConvertAsync(new ConversionRequest(srcPpsx, ppsxToOdp, "ppsx", "odp"), null, CancellationToken.None);
+        Assert.True(rOdp.Success, $"ppsx->odp: {rOdp.ErrorMessage}");
+        var odpBytes = await File.ReadAllBytesAsync(ppsxToOdp);
+        Assert.Equal([(byte)'P', (byte)'K'], odpBytes[..2]);
+
+        var pptxToPpsx = Path.Combine(_tempDir, "from_pptx.ppsx");
+        var rBackPpsx = await engine.ConvertAsync(new ConversionRequest(ppsxToPptx, pptxToPpsx, "pptx", "ppsx"), null, CancellationToken.None);
+        Assert.True(rBackPpsx.Success, $"pptx->ppsx: {rBackPpsx.ErrorMessage}");
+        var backPpsxBytes = await File.ReadAllBytesAsync(pptxToPpsx);
+        Assert.Equal([(byte)'P', (byte)'K'], backPpsxBytes[..2]);
+
+        var odpToPdf = Path.Combine(_tempDir, "from_odp.pdf");
+        var rOdpPdf = await engine.ConvertAsync(new ConversionRequest(ppsxToOdp, odpToPdf, "odp", "pdf"), null, CancellationToken.None);
+        Assert.True(rOdpPdf.Success, $"odp->pdf: {rOdpPdf.ErrorMessage}");
+        Assert.StartsWith("%PDF-", System.Text.Encoding.ASCII.GetString((await File.ReadAllBytesAsync(odpToPdf))[..5]));
     }
 
     public void Dispose()

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.0.1",
+    [string]$Version = "1.0.2",
     [string]$PublishDir = (Join-Path (Split-Path -Parent $PSScriptRoot) "publish\win-x64"),
     [string]$SevenZipDir = "C:\Program Files\7-Zip",
     [switch]$SignSparse,

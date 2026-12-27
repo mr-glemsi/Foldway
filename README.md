@@ -64,7 +64,7 @@
 | **Images** | libvips | `png`, `jpg`, `jpeg`, `webp`, `avif`, `heic`, `heif`, `gif`, `jxl`, `jp2`, `ico`, `bmp`, `svg`, `tiff`, `tif` | `png`, `jpg`, `webp`, `avif`, `gif`, `jxl`, `jp2`, `ico`, `bmp`, `tiff` |
 | **Video** | FFmpeg | `mp4`, `mkv`, `mov`, `webm`, `avi`, `gif`, `flv`, `wmv`, `m4v`, `ts`, `mpeg`, `mpg`, `3gp` | `mp4`, `mkv`, `mov`, `webm`, `avi`, `gif` |
 | **Audio** | FFmpeg | `mp3`, `wav`, `flac`, `aac`, `m4a`, `ogg`, `opus`, `aiff`, `wma`, `amr`, `mka` | `mp3`, `wav`, `flac`, `aac`, `m4a`, `ogg`, `opus`, `aiff` |
-| **Office** | MS Office / LibreOffice | `docx`, `doc`, `rtf`, `txt`, `odt`, `html`, `htm`, `pptx`, `ppt`, `odp`, `xlsx`, `xls`, `ods`, `csv`, `pdf` | `pdf`, `docx`, `rtf`, `txt`, `odt`, `pptx`, `xlsx`, `csv` |
+| **Office** | MS Office / LibreOffice | `docx`, `doc`, `rtf`, `txt`, `odt`, `html`, `htm`, `pptx`, `ppt`, `ppsx`, `pps`, `pptm`, `ppsm`, `odp`, `xlsx`, `xls`, `ods`, `csv`, `pdf` | `pdf`, `docx`, `rtf`, `txt`, `odt`, `pptx`, `ppsx`, `odp`, `xlsx`, `csv` |
 | **Documents** | Pandoc | `txt`, `md`, `markdown`, `html`, `htm`, `docx`, `odt`, `rtf`, `epub`, `tex`, `latex`, `rst`, `org` | `txt`, `md`, `html`, `docx`, `odt`, `rtf`, `epub`, `tex`, `rst`, `org` |
 
 ---
